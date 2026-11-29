@@ -469,9 +469,11 @@ st.caption(
     "See the Methodology page for sources, limits and disclosures."
 )
 st.caption(
-    f"Filing data as of {cfg.as_of}; base revenue {charts.money(base.revenue)} at a "
-    f"{base.operating_margin:.1%} operating margin. Backing into {market_label} of "
-    f"{charts.money(target)}."
+    _md(
+        f"Filing data as of {cfg.as_of}; base revenue {charts.money(base.revenue)} at a "
+        f"{base.operating_margin:.1%} operating margin. Backing into {market_label} of "
+        f"{charts.money(target)}."
+    )
 )
 
 solved = _solve(live, target, solve_for)
