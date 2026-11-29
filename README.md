@@ -4,6 +4,8 @@ Equity valuation, option chains and corporate bonds in one local workbench: a
 [Streamlit](https://streamlit.io) app and a Python package that run on free data by
 default.
 
+**Documentation: [realslimslaney.github.io/markets-workbench](https://realslimslaney.github.io/markets-workbench/)**
+
 - **Value a company**: a two-stage DCF with scenarios and sensitivity grids, residual
   income, a dividend discount model, peer multiples and a formula-driven Excel model, from
   one TOML file per company seeded from its SEC filings.
@@ -19,8 +21,10 @@ See every chart in the [gallery](https://realslimslaney.github.io/markets-workbe
 
 ## Quick start
 
-You need [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/) and
-[just](https://just.systems/man/en/).
+You need [Git](https://git-scm.com/downloads),
+[uv](https://docs.astral.sh/uv/getting-started/installation/) and
+[just](https://just.systems/man/en/packages.html), on Windows, macOS or Linux.
+uv installs Python 3.13 and every dependency for you.
 
 ```bash
 git clone https://github.com/realslimslaney/markets-workbench.git
@@ -29,9 +33,14 @@ just setup
 just demo
 ```
 
-`just demo` opens the workbench on synthetic data, with no keys and no network. To work on
-real companies, copy `.env.example` to `.env`, set `SEC_EDGAR_USER_AGENT` (and a free
-`FRED_API_KEY`), run `just doctor`, then `just app`.
+`just demo` starts the workbench on synthetic data, with no keys and no network, and opens
+it in your browser at the address the terminal prints, normally `http://localhost:8501`.
+Press Ctrl+C in the terminal to stop it.
+
+To work on real companies, copy `.env.example` to `.env` in the project folder
+(`cp .env.example .env`, or `Copy-Item .env.example .env` in Windows PowerShell), set
+`SEC_EDGAR_USER_AGENT` (and a free `FRED_API_KEY`), run `just doctor`, then `just app`. The
+[tutorial](docs/tutorials/getting-started.md) walks through each step.
 
 ## Documentation
 
@@ -51,8 +60,12 @@ The same pages are published at
 
 Everything runs on your machine. Keys live in `.env`; your files live in `workspace/`; caches
 live in `.data/`. All three are gitignored. Market data from Yahoo Finance, Databento and
-Schwab is licensed to you for your own use: the workbench labels where every number came
-from, so you can keep licensed data out of anything you share.
+Schwab is licensed to you for your own use: the workbench labels the source of the data it
+fetches, so you can keep licensed data out of anything you share. Read those labels before
+you share an export.
+
+This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank
+of St. Louis.
 
 ## Contributing
 

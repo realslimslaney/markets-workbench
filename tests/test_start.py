@@ -482,3 +482,29 @@ def test_start_page_in_demo_mode(app_workspace, monkeypatch):
     at.button(key="start_add").click().run()
     assert any("lists no company with ticker ZZZZ" in e.value for e in at.error)
     assert pl.read_csv(workspace / "screen.csv")["ticker"].to_list() == ["ACME", "BLTZ"]
+
+
+FRED_NOTICE = (
+    "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve "
+    "Bank of St. Louis."
+)
+
+
+@pytest.mark.parametrize("demo", ["1", "0"])
+def test_every_page_shows_the_fred_notice(app_workspace, monkeypatch, demo):
+    """FRED's API terms ask for this notice; it shows even on a page that stops early."""
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("MW_DEMO", demo)
+    monkeypatch.setenv("SEC_EDGAR_USER_AGENT", "")  # set but empty, so .env is not read
+    at = AppTest.from_file(str(APP), default_timeout=60).run()
+    assert not at.exception
+    assert FRED_NOTICE in [c.value for c in at.caption]
+    # The bond page stops at once in an empty workspace: the notice is already drawn.
+    bond = AppTest.from_file(str(APP), default_timeout=60)
+    bond.switch_page("app_pages/bond.py")
+    bond.run()
+    assert not bond.exception
+    assert bond.title[0].value == "Bond analysis"
+    assert any(i.value.startswith("No bond files yet") for i in bond.info)
+    assert FRED_NOTICE in [c.value for c in bond.caption]

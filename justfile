@@ -71,13 +71,16 @@ docs-check:
 gallery:
     uv run --locked python scripts/build_gallery.py
 
+# The docs recipes start Quarto inside docs/, so it never reads the root .env.example as a
+# list of required variables. `cd docs; ...` works in both sh and PowerShell.
+
 # Preview documentation without opening a browser.
 docs: gallery
-    quarto preview docs --no-browser
+    cd docs; quarto preview --no-browser
 
 # Render the documentation website.
 docs-build: gallery
-    quarto render docs
+    cd docs; quarto render
 
 build:
     uv build

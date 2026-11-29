@@ -21,6 +21,12 @@ for path in (str(_SRC), str(_HERE)):
 from markets_workbench import settings  # noqa: E402  (needs the path set above)
 from markets_workbench.equity import terminal  # noqa: E402
 
+#: FRED's API terms ask every application that uses the API to show this notice prominently.
+FRED_NOTICE = (
+    "This product uses the FRED® API but is not endorsed or certified by the Federal Reserve "
+    "Bank of St. Louis."
+)
+
 st.set_page_config(page_title="markets-workbench", page_icon=":material/query_stats:", layout="wide")
 # The headline numbers are green. Streamlit has no theme option for a metric's value color.
 st.html(f"<style>[data-testid='stMetricValue'] {{ color: {terminal.GREEN}; }}</style>")
@@ -30,6 +36,8 @@ if settings.demo_enabled():
         "`markets_workbench.demo`. Run `just app` for real data.",
         icon=":material/science:",
     )
+# Above the page, so it shows even on a page that stops early.
+st.caption(FRED_NOTICE)
 
 page = st.navigation(
     {
