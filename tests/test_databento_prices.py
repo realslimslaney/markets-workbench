@@ -295,6 +295,84 @@ def test_a_failed_purchase_still_counts(tmp_path, monkeypatch):
     assert dbp._spent_today() == pytest.approx(0.01)  # erring toward spending less
 
 
+def test_a_retried_purchase_counts_each_attempt(tmp_path, monkeypatch):
+    """A gateway error may still have been billed, so a retry is checked and counted again."""
+    monkeypatch.setattr(dbp, "_ledger_path", lambda: tmp_path / "spend.json")
+    monkeypatch.delenv(dbp.DAILY_BUDGET_ENV, raising=False)
+    naps: list[float] = []
+    monkeypatch.setattr(dbp, "sleep", naps.append)
+    client = _GuardedClient(0.01)
+    buy = client.timeseries.get_range
+    attempts: list[dict] = []
+
+    def flaky(**query):
+        attempts.append(query)
+        if len(attempts) == 1:
+            raise _server_error()
+        return buy(**query)
+
+    client.timeseries.get_range = flaky
+    out = dbp.guarded_get_range(client, dataset="OPRA.PILLAR", schema="cbbo-1m")
+    assert out["x"].tolist() == [1] and len(attempts) == 2 and naps == [2.0]
+    assert dbp._spent_today() == pytest.approx(0.02)
+
+
+def test_a_retry_that_would_pass_the_cap_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(dbp, "_ledger_path", lambda: tmp_path / "spend.json")
+    monkeypatch.setenv(dbp.DAILY_BUDGET_ENV, "0.015")
+    monkeypatch.setattr(dbp, "sleep", lambda seconds: None)
+    client = _GuardedClient(0.01)
+
+    def down(**query):
+        raise _server_error()
+
+    client.timeseries.get_range = down
+    with pytest.raises(RuntimeError, match="daily budget"):
+        dbp.guarded_get_range(client, dataset="OPRA.PILLAR", schema="cbbo-1m")
+    assert dbp._spent_today() == pytest.approx(0.01)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "{not json",
+        "[]",
+        '"text"',
+        '{"usd": 0.1}',
+        '{"date": 5, "usd": 0.1}',
+        '{"date": "TODAY"}',
+        '{"date": "TODAY", "usd": "nan"}',
+        '{"date": "TODAY", "usd": -1}',
+    ],
+)
+def test_a_damaged_ledger_stops_purchases(tmp_path, monkeypatch, text):
+    """A ledger that cannot be read must not count as nothing spent."""
+    ledger = tmp_path / "spend.json"
+    ledger.write_text(text.replace("TODAY", date.today().isoformat()))
+    monkeypatch.setattr(dbp, "_ledger_path", lambda: ledger)
+    monkeypatch.delenv(dbp.DAILY_BUDGET_ENV, raising=False)
+    client = _GuardedClient(0.001)
+    with pytest.raises(ValueError, match="spend ledger"):
+        dbp.guarded_get_range(client, dataset="OPRA.PILLAR", schema="cbbo-1m")
+    assert client.bought == []
+
+
+def test_a_ledger_from_an_earlier_day_counts_as_nothing_spent_today(tmp_path, monkeypatch):
+    ledger = tmp_path / "spend.json"
+    ledger.write_text('{"date": "2000-01-01", "usd": 3.0}')
+    monkeypatch.setattr(dbp, "_ledger_path", lambda: ledger)
+    assert dbp._spent_today() == 0.0
+
+
+def test_the_ledger_is_replaced_whole(tmp_path, monkeypatch):
+    ledger = tmp_path / "spend.json"
+    monkeypatch.setattr(dbp, "_ledger_path", lambda: ledger)
+    dbp._record_spend(0.03)
+    dbp._record_spend(0.02)
+    assert dbp._spent_today() == pytest.approx(0.05)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["spend.json"]
+
+
 def test_the_ledger_lock_excludes_another_process_and_frees_when_it_exits(tmp_path, monkeypatch):
     """The lock is the operating system's, held by an open file: another process holding
     it blocks a purchase, and its exit releases it with no takeover logic to race on."""

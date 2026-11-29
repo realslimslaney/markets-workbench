@@ -682,6 +682,28 @@ def test_write_outputs(tmp_path):
     assert not any(p.name.startswith("merger_") for p in paths)  # no [merger] table
 
 
+def test_an_as_of_cannot_write_outside_the_output_folder(tmp_path):
+    """as_of names the files, and a shared file controls it: it must not name a folder."""
+    raw = _raw()
+    raw["company"]["as_of"] = "x/../../ESCAPED"
+    result = vc.run(vc.config_from_dict(raw), vc.peers_for(_scores(), "ABC"))
+    out = tmp_path / "deep" / "ABC"
+    paths = vc.write_outputs(result, out)
+    assert paths and all(p.resolve().parent == out.resolve() for p in paths)
+    assert "summary_x-..-..-ESCAPED.csv" in {p.name for p in paths}
+
+
+def test_an_unquoted_toml_date_as_of_still_names_the_files(tmp_path):
+    """TOML reads `as_of = 2026-09-30` as a date, which names files like the text form."""
+    import datetime
+
+    raw = _raw()
+    raw["company"]["as_of"] = datetime.date(2026, 9, 30)
+    result = vc.run(vc.config_from_dict(raw), vc.peers_for(_scores(), "ABC"))
+    paths = vc.write_outputs(result, tmp_path)
+    assert "summary_2026-09-30.csv" in {p.name for p in paths}
+
+
 # ------------------------------------------------------------------ [merger]
 
 #: ABC (the acquirer: $50 x 105M shares in [market]) buys a $40 target with 20M shares.

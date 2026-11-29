@@ -40,6 +40,7 @@ import polars as pl
 from markets_workbench.equity import merger as mg
 from markets_workbench.equity import paths as ps
 from markets_workbench.equity import valuation as v
+from markets_workbench.equity.filenames import file_stem
 from markets_workbench.equity.lenses import blume_adjusted_beta
 from markets_workbench.equity.peer_groups import LENS_CORPORATE, LENS_HEALTH, LENS_LIFE, PEER_GROUP
 
@@ -1517,7 +1518,8 @@ def write_outputs(result: ValuationRun, out_dir: Path) -> list[Path]:
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = result.config.company.as_of or date.today().isoformat()
+    # as_of comes from the config file: it names files inside out_dir, never a folder.
+    stamp = file_stem(result.config.company.as_of or date.today().isoformat())
     frames: dict[str, pl.DataFrame] = {
         "projection": result.projection,
         "summary": result.summary(),

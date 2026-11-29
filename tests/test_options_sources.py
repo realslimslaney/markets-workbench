@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import builtins
 import json
+import os
+import stat
 import time
 from datetime import UTC, date, datetime
+from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
@@ -230,6 +233,38 @@ def test_schwab_client_needs_credentials_and_a_fresh_token(monkeypatch, tmp_path
     with pytest.raises(schwab.SchwabAuthNeeded, match="days old"):
         schwab.client(token)
     assert schwab.token_age_seconds(token) > 7 * 86400
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permission bits")
+def test_the_schwab_token_is_readable_by_its_owner_only(monkeypatch, tmp_path):
+    token = tmp_path / "schwab" / "token.json"
+    monkeypatch.setattr(schwab.utils, "get_env", lambda name: "x")
+
+    class FakeAuth:
+        @staticmethod
+        def client_from_login_flow(key, secret, callback, path):
+            Path(path).write_text(json.dumps({"creation_timestamp": time.time(), "token": {}}))
+
+        @staticmethod
+        def client_from_token_file(path, key, secret):
+            return "client"
+
+    monkeypatch.setattr(schwab, "_auth", lambda: FakeAuth)
+    monkeypatch.setattr(schwab, "token_path", lambda: token)  # the default location
+    schwab.login(token)
+    assert stat.S_IMODE(token.stat().st_mode) == 0o600
+    assert stat.S_IMODE(token.parent.stat().st_mode) == 0o700
+    token.chmod(0o644)  # a token saved before the check existed
+    assert schwab.client(token) == "client"
+    assert stat.S_IMODE(token.stat().st_mode) == 0o600
+
+    # A token kept in another folder is restricted, but that folder is left as it was.
+    shared = tmp_path / "shared"
+    shared.mkdir(mode=0o755)
+    shared.chmod(0o755)
+    schwab.login(shared / "token.json")
+    assert stat.S_IMODE((shared / "token.json").stat().st_mode) == 0o600
+    assert stat.S_IMODE(shared.stat().st_mode) == 0o755
 
 
 def test_schwab_without_the_extra_installed_points_to_it(monkeypatch, tmp_path):

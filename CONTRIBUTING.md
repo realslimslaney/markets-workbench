@@ -73,6 +73,16 @@ branch or a detached HEAD, verification bypasses, combined or expanded shell com
 dependency changes without a version increase, then runs `just check` on the staged
 snapshot. Gemini has no hook and follows the same rules from AGENTS.md. The hooks
 supplement review; they do not replace it or GitHub permissions. Read a hook before you
-trust it in your client. The hooks run the checked-out branch's own `scripts/gate_commit.py`,
-so before you start an assistant on someone else's branch, read what it changes in
-`.claude/`, `.codex/` and `scripts/`.
+trust it in your client.
+
+The hooks run the checked-out branch's own files, so before you start an assistant on
+someone else's branch, read what the branch changes in:
+
+- `.claude/`, `.codex/`, `.gemini/` and `.agents/`;
+- `scripts/` and the `justfile`;
+- `.github/repository-policy.json`, whose `check_command` runs at every commit;
+- the instruction files `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`;
+- any file it adds at the repository root.
+
+The staged check runs without the usual key, token and password variables and without
+`MW_HOME`, but it still runs the branch's code with your user's access to files.

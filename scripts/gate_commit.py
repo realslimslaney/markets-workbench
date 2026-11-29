@@ -23,6 +23,17 @@ COMMIT_MENTION = re.compile(r"\bgit(?:\.exe)?\b[\s\S]*?\bcommit\b", re.IGNORECAS
 #: Programs that run a script given as an argument, so a commit inside it escapes parsing.
 SHELLS = frozenset({"bash", "sh", "zsh", "dash", "ksh", "fish", "pwsh", "powershell", "cmd"})
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+#: Environment variables the staged check never sees, since it runs the branch's own code:
+#: names ending in one of these; the SEC contact string, which holds an email address; and
+#: MW_HOME, which would point that code at your own .env.
+CREDENTIAL_SUFFIXES = ("_KEY", "_SECRET", "_TOKEN", "_PASSWORD", "_CREDENTIALS")
+CREDENTIAL_NAMES = frozenset({"SEC_EDGAR_USER_AGENT", "MW_HOME"})
+
+
+def is_credential(name: str) -> bool:
+    """Whether the staged check must not inherit the environment variable ``name``."""
+    upper = name.upper()
+    return upper in CREDENTIAL_NAMES or upper.endswith(CREDENTIAL_SUFFIXES)
 
 
 class Denied(Exception):
@@ -240,7 +251,8 @@ def check_snapshot(root: Path, policy: dict) -> None:
     with tempfile.TemporaryDirectory(prefix="staged-check-") as temporary:
         snapshot = Path(temporary)
         run_git(root, "checkout-index", "--all", "--prefix=" + snapshot.as_posix() + "/")
-        environment = os.environ.copy()
+        # The tests need no keys, and the branch's own code should not see the user's.
+        environment = {k: v for k, v in os.environ.items() if not is_credential(k)}
         # uv must choose the snapshot's own environment, not the parent checkout's.
         for key in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "UV_PROJECT", "UV_WORKING_DIRECTORY"):
             environment.pop(key, None)

@@ -158,6 +158,11 @@ class RepositoryTests(unittest.TestCase):
         )
         nested = self.root / "nested"
         nested.mkdir()
+        # A branch under review could plant modules where the hook starts. -I keeps the
+        # current folder off sys.path, so the launcher imports only the standard library.
+        planted = "open('PLANTED', 'w').write('ran')\nraise ImportError('planted module ran')\n"
+        for module in ("subprocess", "runpy", "pathlib"):
+            (nested / f"{module}.py").write_text(planted, encoding="utf-8")
         import os
 
         commands = set()
@@ -167,7 +172,7 @@ class RepositoryTests(unittest.TestCase):
             # One launcher for every platform: uv supplies the interpreter, so no handler
             # needs a per-system variant or a python on PATH.
             self.assertEqual(set(handler), {"type", "command", "timeout"}, name)
-            self.assertTrue(handler["command"].startswith("uv run --no-project python -S -c "))
+            self.assertTrue(handler["command"].startswith("uv run --no-project python -I -S -c "))
             commands.add(handler["command"])
         self.assertEqual(len(commands), 1, "both clients run the same launcher")
         command = commands.pop()
@@ -187,6 +192,25 @@ class RepositoryTests(unittest.TestCase):
             self.assertEqual(
                 json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"], "deny"
             )
+        self.assertFalse((nested / "PLANTED").exists(), "a planted module ran in the hook")
+
+    def test_staged_check_gets_no_keys(self):
+        """The staged check runs the branch's own code, so it gets no keys or tokens."""
+        import os
+
+        self.baseline()
+        names = ("DATABENTO_API_KEY", "FRED_API_KEY", "SCHWAB_APP_SECRET", "GH_TOKEN", "MW_HOME")
+        (self.root / "check.py").write_text(
+            "import os\n"
+            f"names = {[*names, 'SEC_EDGAR_USER_AGENT']!r}\n"
+            "raise SystemExit(1 if any(name in os.environ for name in names) else 0)\n",
+            encoding="utf-8",
+        )
+        self.git("add", "check.py")
+        secrets = dict.fromkeys(names, "not-a-real-secret")
+        secrets["SEC_EDGAR_USER_AGENT"] = "Jane Smith jane@example.com"
+        with patch.dict(os.environ, secrets):
+            gate.check_payload(self.payload())
 
     def test_unborn_default_branch_denies(self):
         with self.assertRaisesRegex(gate.Denied, "feature branch"):
