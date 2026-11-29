@@ -5,7 +5,8 @@ subtitle: "Equity valuation, option chains and corporate bonds in one local work
 
 markets-workbench is a [Streamlit](https://streamlit.io) app and a Python package for
 valuing a company, reading an option chain and analyzing a corporate bond, on free data by
-default. It runs on your machine: your keys, files and caches never leave it.
+default. It runs on your machine: your files and caches stay there, and each key goes only
+to the service that issued it.
 
 - **Value a company.** A two-stage [DCF](https://www.investopedia.com/terms/d/dcf.asp) with
   scenarios and sensitivity grids, residual income, a dividend discount model, peer
@@ -24,8 +25,9 @@ See every chart in the [gallery](gallery.qmd), built from the bundled synthetic 
 
 ## Try it in five minutes
 
-You need [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/) and
-[just](https://just.systems/man/en/). Then:
+You need [Git](https://git-scm.com/downloads),
+[uv](https://docs.astral.sh/uv/getting-started/installation/) and
+[just](https://just.systems/man/en/packages.html), on Windows, macOS or Linux. Then:
 
 ```bash
 git clone https://github.com/realslimslaney/markets-workbench.git
@@ -34,7 +36,8 @@ just setup
 just demo
 ```
 
-`just demo` opens the app on synthetic data: no keys and no network. The
+`just demo` opens the app on synthetic data, with no keys and no network, at the address the
+terminal prints (normally `http://localhost:8501`); Ctrl+C in the terminal stops it. The
 [tutorial](tutorials/getting-started.md) takes you from there to your first valuation of a
 real company.
 

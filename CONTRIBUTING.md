@@ -14,10 +14,12 @@
 
 Follow the README setup, create a focused feature branch, and keep one logical change per
 commit. `just check` also renders the documentation, which needs the
-[Quarto CLI](https://quarto.org/docs/get-started/). Everything works the same on Windows,
-macOS and Linux: every recipe is one `uv run` command, and CI runs on all three. Use Conventional Commits, for example `fix: handle an empty option chain`. Open a
-pull request that states the problem, the resulting behavior and the checks performed; the
-pull request template has a section for each.
+[Quarto CLI](https://quarto.org/docs/get-started/); CI uses Quarto 1.11.9 and just 1.43.1.
+Everything works the same on Windows, macOS and Linux: the recipes run through uv, the
+documentation recipes also run Quarto inside `docs/`, and CI runs `just check` on all three.
+Use Conventional Commits, for example `fix: handle an empty option chain`. Open a pull
+request that states the problem, the resulting behavior and the checks performed; the pull
+request template has a section for each.
 
 Run `just check` before committing. When setup, commands, configuration or behavior change,
 update the page that covers them. The docs are few on purpose: the
