@@ -27,11 +27,12 @@ from __future__ import annotations
 import json
 import math
 import os
+import tempfile
 import threading
 import time as clock
 import warnings
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import date, datetime, time, timedelta, timezone
 from time import sleep
 
@@ -125,21 +126,52 @@ def _ledger_path():
 
 
 def _spent_today() -> float:
+    """Today's recorded spend in US dollars; 0 with no ledger yet or one from an earlier day.
+
+    A ledger that exists but cannot be read raises ValueError instead of counting as
+    nothing spent, so a damaged file never lifts the cap.
+    """
+    path = _ledger_path()
     try:
-        record = json.loads(_ledger_path().read_text())
-    except (OSError, ValueError):
+        text = path.read_text()
+    except FileNotFoundError:
         return 0.0
-    if record.get("date") != date.today().isoformat():
-        return 0.0
-    return float(record.get("usd", 0.0))
+    except OSError as exc:
+        raise ValueError(f"Cannot read the Databento spend ledger {path}: {exc}") from exc
+    damaged = (
+        f"The Databento spend ledger {path} is damaged. Fix it, or delete it, which resets "
+        "today's recorded spend to $0"
+    )
+    try:
+        record = json.loads(text)
+        day = record["date"]
+        if not isinstance(day, str):
+            raise TypeError(f"date is {day!r}")
+        if day != date.today().isoformat():
+            return 0.0
+        usd = float(record["usd"])
+    except (ValueError, TypeError, KeyError, IndexError) as exc:
+        raise ValueError(f"{damaged} ({exc}).") from exc
+    if not math.isfinite(usd) or usd < 0:
+        raise ValueError(f"{damaged} (spend {usd}).")
+    return usd
 
 
 def _record_spend(cost_usd: float) -> None:
     path = _ledger_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps({"date": date.today().isoformat(), "usd": round(_spent_today() + cost_usd, 6)})
-    )
+    record = {"date": date.today().isoformat(), "usd": round(_spent_today() + cost_usd, 6)}
+    # Write a new file beside the ledger and swap it in, so a crash mid-write cannot leave a
+    # damaged ledger behind; mkstemp gives it a fresh name that no other file can occupy.
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps(record))
+        os.replace(temporary, path)
+    except BaseException:
+        with suppress(OSError):
+            os.unlink(temporary)
+        raise
 
 
 def daily_budget() -> float:
@@ -240,17 +272,28 @@ def guarded_get_range(client: db.Historical, *, max_cost: float | None = None, *
     push today's spend past ``MW_DATABENTO_DAILY_BUDGET`` raises before anything is bought.
     The check and the ledger entry happen together under :func:`_ledger_lock`, before the
     purchase, so two concurrent queries can never both fit under the cap; a purchase that
-    then fails still counts, which errs toward spending less. With ``max_cost``, a query
-    quoted above it is skipped and None returned, for optional extras such as open interest.
+    then fails still counts, which errs toward spending less. A server error (5xx) is retried
+    as :func:`_with_retry` would, but each attempt is checked and counted again, since a
+    gateway error may still have been billed. With ``max_cost``, a query quoted above it is
+    skipped and None returned, for optional extras such as open interest.
     """
     cost = _with_retry(lambda: client.metadata.get_cost(**query))
     if max_cost is not None and cost > max_cost:
         return None
-    with _ledger_lock():
-        _enforce_budget(cost)
-        _record_spend(cost)
-    data = _with_retry(lambda: client.timeseries.get_range(**query))
-    return data.to_df()
+    attempts, backoff_s = 3, 2.0
+    for attempt in range(attempts):
+        with _ledger_lock():
+            _enforce_budget(cost)
+            _record_spend(cost)
+        try:
+            data = client.timeseries.get_range(**query)
+        except BentoServerError:
+            if attempt == attempts - 1:
+                raise
+            sleep(backoff_s * 2**attempt)
+        else:
+            return data.to_df()
+    raise AssertionError("unreachable: the last attempt returns or raises")
 
 
 def _fetch_frame(
