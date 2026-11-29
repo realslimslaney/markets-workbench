@@ -53,7 +53,7 @@ has a filled-in file of every kind to copy from. Field-by-field tables are in
    the example to start one), plus a "Your companies" group of everything you added on
    Start. Any ticker typed into the box works too.
 2. Choose the source: yfinance (free, may be delayed), Schwab (real time, needs the Schwab
-   setup) or Databento OPRA (last released close, paid).
+   setup) or Databento OPRA (last released close; billed per use, from any free credit first).
 3. Pick a view: the smile and term structure, the greeks, the surface and full chain, the
    liquidity table, or the history of saved fetches. Every price, implied volatility and
    greek is computed here with Black-Scholes-Merton, whatever the source, on the Treasury

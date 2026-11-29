@@ -6,7 +6,7 @@ Rates are annual decimals (0.045 is 4.5 percent). Money totals are in dollars an
 
 ## Data sources
 
-The workbench runs on free data by default, on paid sources once you add their keys, and on synthetic data in demo mode, with caches under .data/. SEC EDGAR and FRED degrade to an empty result or a stale cached copy when a request fails, while Databento and Schwab stop with a message when the budget or the sign-in blocks a request.
+The workbench runs on free data by default, on Databento and Schwab once you add their keys, and on synthetic data in demo mode, with caches under .data/. SEC EDGAR and FRED degrade to an empty result or a stale cached copy when a request fails, while Databento and Schwab stop with a message when the budget or the sign-in blocks a request.
 
 **SEC EDGAR.** Statement items come from the XBRL Company Facts document and the company profile from the submissions document (sec_edgar.py), requested at about two a second with the name and email in SEC_EDGAR_USER_AGENT, as the SEC's fair-access policy asks. Only 10-K and 10-Q facts and their amendments count, and the latest filing of a period wins, so restatements replace originals. Each item's XBRL tag aliases are merged period by period, the alias with the freshest data first, because companies change tags. Quarters filed only as year-to-date totals are recovered by differencing, except per-share and weighted-share items. Total debt is a combined debt tag, or else the noncurrent and current portions together, never one alone. statements.py derives margins, net debt and growth from these items, falls back to Yahoo Finance when EDGAR has nothing and labels each ticker's rows with their source.
 

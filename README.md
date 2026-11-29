@@ -31,7 +31,8 @@ These screenshots come from `just demo`, which runs on synthetic data. See every
 You need [Git](https://git-scm.com/downloads),
 [uv](https://docs.astral.sh/uv/getting-started/installation/) and
 [just](https://just.systems/man/en/packages.html), on Windows, macOS or Linux.
-uv installs Python 3.13 and every dependency for you.
+uv installs Python 3.13 and every dependency for you. The
+[tutorial](docs/tutorials/getting-started.md) gives the install commands for each system.
 
 ```bash
 git clone https://github.com/realslimslaney/markets-workbench.git

@@ -26,6 +26,7 @@ def test_every_key_missing_is_reported_with_what_it_unlocks(monkeypatch):
     assert _row(checks, "SEC_EDGAR_USER_AGENT").status == "missing"
     assert _row(checks, "FRED_API_KEY").status == "missing"
     assert _row(checks, "DATABENTO_API_KEY").status == "missing"
+    assert "free credit" in _row(checks, "DATABENTO_API_KEY").detail
     assert _row(checks, "SCHWAB_APP_KEY / SECRET").status == "missing"
     assert _row(checks, "yfinance").status == "ok"
     assert all(c.unlocks for c in checks)

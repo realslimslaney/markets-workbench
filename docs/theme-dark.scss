@@ -1,0 +1,125 @@
+/*-- scss:defaults --*/
+// The default theme: black and white, with cyan, purple and blue highlights. The palette is
+// prefixed mw- so it does not replace Bootstrap's own $cyan, $purple and $blue.
+$mw-ink-950: #08080c;
+$mw-ink-900: #0d0d13;
+$mw-ink-850: #13131b;
+$mw-ink-800: #1a1a24;
+$mw-line: #2a2a38;
+$mw-text: #f2f2f5;
+$mw-text-muted: #a3a3b8;
+$mw-cyan: #22d3ee;
+$mw-cyan-soft: #67e8f9;
+$mw-purple: #a78bfa;
+$mw-blue: #60a5fa;
+
+$body-bg: $mw-ink-900;
+$body-color: $mw-text;
+$body-emphasis-color: #ffffff;
+$headings-color: #ffffff;
+$text-muted: $mw-text-muted;
+$primary: $mw-cyan;
+$secondary: $mw-purple;
+$info: $mw-blue;
+$link-color: $mw-cyan;
+$link-hover-color: $mw-cyan-soft;
+$border-color: $mw-line;
+$table-border-color: $mw-line;
+$hr-border-color: $mw-line;
+$navbar-bg: $mw-ink-950;
+$navbar-fg: $mw-text;
+$navbar-hl: $mw-cyan;
+$sidebar-bg: $mw-ink-900;
+$sidebar-fg: $mw-text-muted;
+$footer-bg: $mw-ink-950;
+$footer-fg: $mw-text-muted;
+$toc-color: $mw-text-muted;
+$code-color: $mw-purple;
+$code-bg: $mw-ink-800;
+$code-block-bg: $mw-ink-850;
+$input-bg: $mw-ink-850;
+$input-color: $mw-text;
+$input-placeholder-color: $mw-text-muted;
+$dropdown-bg: $mw-ink-850;
+
+/*-- scss:rules --*/
+.navbar {
+  border-bottom: 1px solid $mw-line;
+}
+
+h2 {
+  border-bottom: none;
+}
+
+// A cyan-purple-blue bar under each section heading of the page, not under the sidebar's
+// "On this page" title.
+#quarto-document-content h2::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, $mw-cyan, $mw-purple, $mw-blue);
+}
+
+table thead th {
+  color: $mw-blue;
+}
+
+// The gallery's Plotly charts are drawn for a white page: text in the chart ink (#0b0b0b) or
+// its secondary gray (#52514e), reference lines in ink and white hover labels. Here the chart
+// backgrounds go transparent, that text and those lines turn light, and hover labels turn
+// dark. Series colors are left alone.
+.js-plotly-plot {
+  .main-svg {
+    background: transparent !important;
+  }
+
+  .bg {
+    fill: transparent !important;
+  }
+
+  [class*="xtick"] text, [class*="ytick"] text, .g-xtitle text, .g-ytitle text, .cbaxis text,
+  .cbtitle text, .gtitle, .legendtext, .legendtitletext,
+  text[style*="fill: rgb(11, 11, 11)"] {
+    fill: $mw-text !important;
+  }
+
+  text[style*="fill: rgb(82, 81, 78)"] {
+    fill: $mw-text-muted !important;
+  }
+
+  .gridlayer path, .zerolinelayer path {
+    stroke: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  // Heatmap cell labels sit on light fills, so they keep the dark ink.
+  .heatmaplayer text[style*="fill: rgb(11, 11, 11)"] {
+    fill: rgb(11, 11, 11) !important;
+  }
+
+  // Hover labels, including the unified label of a line chart, get a dark box.
+  .hoverlayer .hovertext path, .hoverlayer .axistext path, .hoverlayer .legend .bg {
+    fill: $mw-ink-850 !important;
+    stroke: $mw-line !important;
+  }
+
+  // The toolbar that appears on hover: no light strip behind its buttons.
+  .modebar-group {
+    background-color: transparent !important;
+  }
+
+  .modebar-btn path {
+    fill: $mw-text-muted !important;
+  }
+
+  .modebar-btn:hover path, .modebar-btn.active path {
+    fill: $mw-cyan !important;
+  }
+}
+
+// Reference lines drawn in chart ink turn light, except over a heatmap's light cells.
+.js-plotly-plot:not(:has(.heatmaplayer .hm)) .shapelayer path[style*="stroke: rgb(11, 11, 11)"] {
+  stroke: $mw-text !important;
+}
