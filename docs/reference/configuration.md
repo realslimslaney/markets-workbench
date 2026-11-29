@@ -28,7 +28,7 @@ PowerShell.
 | `MW_WORKSPACE` | `workspace` in the project folder | Folder of your files; a relative path is read from the project folder, and `~` is your home folder |
 | `MW_DEMO` | unset | `1`, `true` or `yes` (any case) makes every data source synthetic. `just demo` sets it and also points `MW_WORKSPACE` and `MW_OPTIONS_SNAPSHOT_DIR` at fresh copies under `.data/demo/` |
 | `MW_OPTIONS_SNAPSHOT_DIR` | `.data/options/snapshots` | Where option chain fetches are saved; a relative path is read from the project folder |
-| `MW_HOME` | your clone: the nearest folder above the package that holds `pyproject.toml` or `.git`, else the nearest above the current folder, else the current folder | The project folder itself: where `.env`, `.data/` and the default `workspace/` live, and where `just app` and `just demo` look for `apps/` and `examples/`. Set it in your shell, never in `.env`, which it locates; leave it unset in a clone |
+| `MW_HOME` | your clone: the nearest folder above the package that holds `pyproject.toml` or `.git`, else the nearest above the current folder, else the current folder | The project folder itself: where `.env`, `.data/` and the default `workspace/` live, and where `just app` and `just demo` look for `apps/` and `examples/`. Set it in your shell: `.env` cannot set it, since this is the folder `.env` is read from, and a line there is ignored with a warning. Leave it unset in a clone |
 
 ## Folders
 

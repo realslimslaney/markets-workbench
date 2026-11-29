@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import os
 from pathlib import Path
 
 import pytest
@@ -109,6 +111,34 @@ def test_get_env_is_none_when_dotenv_cannot_load(tmp_path, monkeypatch, owned):
     monkeypatch.setenv(utils.HOME_ENV, str(tmp_path))
     monkeypatch.setattr(dotenv, "load_dotenv", broken)
     assert utils.get_env(owned) is None
+
+
+def test_mw_home_in_dotenv_is_ignored(tmp_path, monkeypatch, owned, caplog):
+    """MW_HOME chooses which .env is read, so a line in .env must not move the root."""
+    project = _project(tmp_path / "project")
+    elsewhere = tmp_path / "elsewhere"
+    (project / ".env").write_text(
+        f"{utils.HOME_ENV}={elsewhere}\n{owned}=from-dotenv\n", encoding="utf-8"
+    )
+    monkeypatch.setenv(utils.HOME_ENV, "placeholder")  # records that the variable was absent
+    monkeypatch.delenv(utils.HOME_ENV)
+    monkeypatch.setattr(utils, "_search", lambda start: project)  # this checkout is `project`
+    monkeypatch.setattr(utils, "_home_in_dotenv_warned", False)
+    with caplog.at_level(logging.WARNING, logger=utils.__name__):
+        assert utils.get_env(owned) == "from-dotenv"
+        assert utils.get_env(owned) == "from-dotenv"
+    assert utils.HOME_ENV not in os.environ
+    assert utils.get_project_root() == project
+    assert caplog.text.count(f"{utils.HOME_ENV} in .env is ignored") == 1
+
+
+def test_mw_home_from_the_shell_still_moves_the_root_with_a_dotenv(tmp_path, monkeypatch, owned):
+    home = _project(tmp_path / "home")
+    (home / ".env").write_text(f"{owned}=from-dotenv\n", encoding="utf-8")
+    monkeypatch.setenv(utils.HOME_ENV, str(home))
+    assert utils.get_env(owned) == "from-dotenv"
+    assert os.environ[utils.HOME_ENV] == str(home)
+    assert utils.get_project_root() == home.resolve()
 
 
 def test_databento_ledger_lives_in_the_project_roots_data_folder(tmp_path, monkeypatch):
