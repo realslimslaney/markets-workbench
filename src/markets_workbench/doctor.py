@@ -61,7 +61,8 @@ def offline_checks(env: Callable[[str], str | None] = utils.get_env) -> list[Che
             pass
     checks.append(Check(
         "DATABENTO_API_KEY", "ok" if databento_key else "missing",
-        f"{_mask(databento_key)}; {budget_text}" if databento_key else "optional, paid",
+        f"{_mask(databento_key)}; {budget_text}" if databento_key
+        else "optional; new accounts get free credit",
         "Databento prices and OPRA option chains (optional)",
     ))  # fmt: skip
     app_key, secret = env(schwab.APP_KEY_ENV) or "", env(schwab.APP_SECRET_ENV) or ""
