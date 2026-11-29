@@ -196,6 +196,24 @@ def ledger(tmp_path, monkeypatch):
     return path
 
 
+@pytest.mark.parametrize("ticker", ["../X", "..", "\\\\host\\share\\X", "C:X", "A/B"])
+def test_a_ticker_that_names_another_folder_is_refused_before_any_call(
+    tmp_path, ledger, monkeypatch, ticker
+):
+    """The ticker names a cache folder, so one that could reach any other folder is refused
+    before a file or Databento is touched (on Windows a UNC path would connect out)."""
+    client = FakeDatabento([MON])
+
+    def no_metadata(*args, **kwargs):
+        pytest.fail("Databento was asked for metadata before the ticker was checked")
+
+    monkeypatch.setattr(dbp, "get_available_end", no_metadata)
+    with pytest.raises(ValueError, match="not a ticker"):
+        opra.chain(ticker, client=client, cache_dir=tmp_path / "cache")
+    assert client.bought == []
+    assert not (tmp_path / "cache").exists()
+
+
 # ------------------------------------------------------------------ build_frame
 def test_build_frame_keeps_standard_contracts_and_the_last_quote():
     frame = opra.build_frame(

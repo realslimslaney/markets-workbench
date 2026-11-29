@@ -40,6 +40,7 @@ from databento.common.error import BentoClientError
 
 from markets_workbench import databento_prices as dbp
 from markets_workbench import utils
+from markets_workbench.options import history
 from markets_workbench.options.pricing import EASTERN
 from markets_workbench.options.snapshot import (
     CHAIN_SCHEMA,
@@ -313,10 +314,13 @@ def chain(ticker: str, *, client=None, cache_dir: Path | None = None) -> ChainSn
     underlying price or over the Databento daily budget.
     """
     ticker = ticker.strip().upper()
+    # A typed ticker names a cache folder, so one that could reach any other folder is
+    # refused before any file or Databento call: on Windows, a path such as \\host\share
+    # would make the machine connect out to that host.
+    folder = history.ticker_folder(cache_dir or root(), ticker)
     started = time.perf_counter()
     client = client or dbp._get_client()
     as_of = session_as_of(dbp.get_available_end(DATASET, QUOTE_SCHEMA, client))
-    folder = (cache_dir or root()) / ticker
     tried = []
     for _ in range(MAX_SESSIONS):
         tried.append(as_of)
