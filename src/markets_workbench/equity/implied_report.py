@@ -27,6 +27,7 @@ from markets_workbench.equity import commitments as cm
 from markets_workbench.equity import funding as fd
 from markets_workbench.equity import implied as im
 from markets_workbench.equity import implied_charts as charts
+from markets_workbench.equity.filenames import file_stem
 
 _MARKET_META = {"price", "price_date", "label"}
 
@@ -1825,7 +1826,8 @@ def write_report(result: ImpliedResult, out_dir: Path) -> list[Path]:
     """Write CSVs and the HTML report into ``out_dir``; returns the paths written."""
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg = result.config
-    stem = f"{cfg.ticker.lower()}_implied_{cfg.as_of or 'latest'}"
+    # The ticker and date come from the config file: one file name each, inside out_dir.
+    stem = file_stem(f"{cfg.ticker.lower()}_implied_{cfg.as_of or 'latest'}")
     written = []
     result.implied.write_csv(out_dir / f"{stem}.csv")
     written.append(out_dir / f"{stem}.csv")

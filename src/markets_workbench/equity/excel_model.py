@@ -46,6 +46,7 @@ from xlsxwriter.utility import xl_rowcol_to_cell
 from markets_workbench.loans.excel import FORMATS as LOAN_FORMATS
 from markets_workbench.equity import history as hist
 from markets_workbench.equity import valuation as v
+from markets_workbench.equity.filenames import UNSAFE, WINDOWS_RESERVED
 from markets_workbench.equity.lenses import BLUME_MARKET_WEIGHT, BLUME_RAW_WEIGHT
 from markets_workbench.equity.valuation_config import Grid, ValuationConfig, ValuationRun
 
@@ -183,12 +184,8 @@ _METRIC_NAMES = {
     "earnings": "m_earnings",
     "book_value": "m_book",
 }
-_WINDOWS_RESERVED = frozenset(
-    {"CON", "PRN", "AUX", "NUL"}
-    | {f"COM{i}" for i in range(1, 10)}
-    | {f"LPT{i}" for i in range(1, 10)}
-)
-_UNSAFE_FILENAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_WINDOWS_RESERVED = WINDOWS_RESERVED
+_UNSAFE_FILENAME = UNSAFE
 #: Scenario names the selector's MATCH reads literally: no wildcards, not numeric.
 _SCENARIO_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 _NA = '"n/a"'

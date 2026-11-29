@@ -90,6 +90,13 @@ def test_losses_carried_forward_failure_and_the_offering():
     assert flat.terminal_fcff == pytest.approx(120 * 0.20 * 0.75)
 
 
+def test_a_stem_from_the_file_cannot_write_outside_the_output_folder(tmp_path):
+    """The command line builds the stem from the file's as_of, text a shared file controls."""
+    out = tmp_path / "deep" / "out"
+    written = sg.write_outputs(None, sg.segment_dcf(_one()), out, "acme_x/../../ESCAPED")
+    assert len(written) == 3 and all(p.resolve().parent == out.resolve() for p in written)
+
+
 @pytest.mark.parametrize(
     ("changes", "message"),
     [

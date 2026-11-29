@@ -54,6 +54,8 @@ from typing import Any
 
 import polars as pl
 
+from markets_workbench.equity.filenames import file_stem
+
 #: Revenue shapes a segment can take.
 SHAPES: tuple[str, ...] = ("catch_up", "late_linear", "linear")
 #: Share of the base-to-target gap a ``catch_up`` segment has closed by the switch year.
@@ -589,9 +591,14 @@ def summary_lines(config: SegmentConfig, result: SegmentResult) -> list[str]:
 def write_outputs(
     config: SegmentConfig, result: SegmentResult, out_dir: Path, stem: str
 ) -> list[Path]:
-    """Save ``<stem>_projection.csv``, ``<stem>_segments.csv`` and ``<stem>_by_segment.csv``."""
+    """Save ``<stem>_projection.csv``, ``<stem>_segments.csv`` and ``<stem>_by_segment.csv``.
+
+    ``stem`` may carry the config's ``as_of``, so it becomes one file name inside ``out_dir``
+    (:func:`~markets_workbench.equity.filenames.file_stem`).
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    stem = file_stem(stem)
     written = []
     for suffix, frame in (
         ("projection", result.projection),

@@ -187,6 +187,38 @@ def test_a_grid_the_report_cannot_solve_stops_the_load(tmp_path, grid, message):
         report.load_config(_write(tmp_path, "\n[[grids]]\n" + grid))
 
 
+def test_a_ticker_or_date_cannot_write_outside_the_output_folder(tmp_path):
+    """A shared file's ticker and as_of name files inside the output folder, never a path."""
+    text = _MINIMAL.replace('ticker = "TST"', 'ticker = "../../ESCAPED"').replace(
+        'as_of = "2026-06-30"', 'as_of = "x/../../y"'
+    )
+    path = tmp_path / "shared.toml"
+    path.write_text(text, encoding="utf-8")
+    out = tmp_path / "deep" / "out"
+    written = report.write_report(report.run(report.load_config(path)), out)
+    assert written and all(p.resolve().parent == out.resolve() for p in written)
+
+
+@pytest.mark.parametrize(
+    ("text", "stem"),
+    [
+        ("acme_implied_2026-06-30", "acme_implied_2026-06-30"),
+        ("../../x", "-..-x"),
+        ("C:\\Windows\\x", "C--Windows-x"),
+        ("\\\\host\\share", "--host-share"),
+        ("CON", "CON_"),
+        ("nul.txt", "nul_.txt"),
+        ("NUL .txt", "NUL_.txt"),
+        ("com¹", "com¹_"),
+        (" .. ", "output"),
+    ],
+)
+def test_file_stem_keeps_one_name_in_one_folder(text, stem):
+    from markets_workbench.equity.filenames import file_stem
+
+    assert file_stem(text) == stem
+
+
 def test_a_valid_grid_still_loads_and_solves(tmp_path):
     grid = '\n[[grids]]\nsolve_for = "high_growth"\n' + _AXES
     cfg = report.load_config(_write(tmp_path, "\n[market]\nprice = 12.0\n" + grid))
