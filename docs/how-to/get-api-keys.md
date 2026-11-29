@@ -1,6 +1,6 @@
 # Get API keys
 
-Set up each data source the workbench can use, from the free defaults to the optional paid
+Set up each data source the workbench can use, from the free defaults to the optional
 upgrades.
 
 | Source | Cost | Setting | Unlocks |
@@ -8,7 +8,7 @@ upgrades.
 | SEC EDGAR | Free, no account | `SEC_EDGAR_USER_AGENT`, a contact string rather than a key | Company filings: the Start page, `just add` and valuation seeds |
 | FRED | Free, with an account | `FRED_API_KEY` | Risk-free rate, Treasury curve, credit-spread indexes |
 | Yahoo Finance (yfinance) | Free, no account | None | Default prices, dividends and option chains |
-| Databento | Paid, per use | `DATABENTO_API_KEY` | Official daily closes, OPRA option chains |
+| Databento | \$125 of free credit for new accounts, then per use | `DATABENTO_API_KEY` | Official daily closes, OPRA option chains |
 | Schwab Trader API | Free with a Schwab brokerage account | `SCHWAB_APP_KEY`, `SCHWAB_APP_SECRET` | Real-time option chains with greeks |
 
 ## Where settings go
@@ -99,14 +99,21 @@ and its terms allow personal use only, so do not republish the data. The workben
 0.1 seconds between bulk requests and labels the data `yfinance`. If a request fails, try
 again later, or switch prices to Databento with `MW_PRICE_SOURCE=databento`.
 
-## Databento (optional, paid)
+## Databento (optional)
 
-Cost: billed by usage; check Databento's current pricing and the free credit it gives new
-accounts. [Databento](https://databento.com) sells licensed market data. The workbench uses
+Cost: new accounts get \$125 of free credit for historical data, which is what the workbench
+buys, and pay per use after that. The credit lasts six months. At the workbench's default
+cap of \$0.25 a day, it can spend at most about \$46 in that time, so the credit covers all of
+it. After six months the cap still limits spending to \$0.25 a day. Databento's
+[pricing FAQ](https://databento.com/docs/faqs/usage-pricing-and-data-credits) has the current
+terms.
+
+[Databento](https://databento.com) sells licensed market data. The workbench uses
 `EQUS.SUMMARY` for official daily closes, `EQUS.MINI` for today's partial session, and
 `OPRA.PILLAR` for option chains at the close of the last released session.
 
-1. Sign up at [databento.com](https://databento.com).
+1. Sign up at [databento.com](https://databento.com). Signup asks for a card, which Databento
+   charges only for data beyond your credit.
 2. Copy a key from the portal's API Keys page, or create one there. A key is 32 characters
    and starts with `db-`.
 3. Add it to `.env`, with a daily spending cap in US dollars:
@@ -128,8 +135,8 @@ take the day's spend past `MW_DATABENTO_DAILY_BUDGET` (default \$0.25). A reques
 after a Databento server error counts again, since the failed attempt may still have been
 billed. The day's spend is kept in `.data/databento_spend.json`. If that file is damaged,
 purchases stop with a message until you fix it or delete it; deleting it resets today's
-recorded spend to \$0. That cap is a soft guard, so also set a usage limit in the Databento
-portal. Your Databento license covers your own use: check its redistribution
+recorded spend to \$0. That cap is a soft guard, so also set a team monthly limit under Billing
+in the Databento portal. Your Databento license covers your own use: check its redistribution
 terms before you share anything derived from it, and note that OPRA data needs an OPRA
 agreement to be redistributed.
 
