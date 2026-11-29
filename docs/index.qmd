@@ -21,6 +21,8 @@ to the service that issued it.
   [Z-spread](https://www.investopedia.com/terms/z/zero-volatilityspread.asp) against the
   Treasury curve, rating-index comparisons and horizon returns.
 
+![The Valuation page for the fictional ACME, from `just demo`: the target price against the share price, value per share by model, and the assumption controls](images/valuation.png)
+
 See every chart in the [gallery](gallery.qmd), built from the bundled synthetic examples.
 
 ## Try it in five minutes
