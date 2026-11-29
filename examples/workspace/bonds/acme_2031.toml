@@ -1,0 +1,43 @@
+# A FICTIONAL bond of Acme Industrial Corp., used by `just demo`. Every input is made up.
+# Prices are per 100 face; rates are annual decimals. Fields: docs/reference/configuration.md.
+# Thresholds not set here come from the shipped defaults (fixed_income/bond_defaults.toml).
+
+[bond]
+issuer_ticker = "ACME"
+issuer_name = "Acme Industrial Corp."
+description = "Acme 5.25% senior notes due 2031 (fictional)"
+seniority = "senior unsecured"
+rating_sp = "BBB"
+rating_bucket = "BBB"
+coupon_rate = 0.0525
+maturity = 2031-11-15
+frequency = 2
+day_count = "30/360"
+face = 100.0
+calls = []
+
+[market]
+settlement = 2026-11-18
+clean_price = 99.10
+price_source = "Synthetic example quote"
+source = "user"
+
+[curve]
+as_of = 2026-11-18
+source = "user"
+par_yields = { "0.5" = 0.042, "1.0" = 0.0405, "2.0" = 0.039, "5.0" = 0.039, "10.0" = 0.0418, "30.0" = 0.0448 }
+
+[horizon]
+years = 1.0
+
+[view]
+direction = "for"
+thesis = "A synthetic example: the spread pays for a BBB issuer with steady cash flow."
+risks = "Synthetic example: leverage rising after an acquisition."
+
+[sources]
+"bond.coupon_rate" = "Synthetic example"
+"bond.maturity" = "Synthetic example"
+"market.clean_price" = "Synthetic example"
+"bond.ratings" = "Synthetic example"
+"curve.par_yields" = "Synthetic example"

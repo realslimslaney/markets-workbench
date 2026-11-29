@@ -1,0 +1,55 @@
+---
+title: "markets-workbench"
+subtitle: "Equity valuation, option chains and corporate bonds in one local workbench"
+---
+
+markets-workbench is a [Streamlit](https://streamlit.io) app and a Python package for
+valuing a company, reading an option chain and analyzing a corporate bond, on free data by
+default. It runs on your machine: your keys, files and caches never leave it.
+
+- **Value a company.** A two-stage [DCF](https://www.investopedia.com/terms/d/dcf.asp) with
+  scenarios and sensitivity grids, residual income, a dividend discount model, peer
+  multiples and a formula-driven Excel model, all from one TOML file per company.
+- **See what the price implies.** A reverse DCF solves for the growth, margin or cost of
+  capital that the share price assumes, and a segment DCF values a company as the sum of
+  its businesses.
+- **Read an option chain.** [Implied volatility](https://www.investopedia.com/terms/i/iv.asp)
+  smiles, term structures, greeks and surfaces priced with Black-Scholes-Merton, a quote
+  quality verdict, and a saved history of every fetch.
+- **Analyze a bond.** Price and yield, duration and convexity, G-spread and
+  [Z-spread](https://www.investopedia.com/terms/z/zero-volatilityspread.asp) against the
+  Treasury curve, rating-index comparisons and horizon returns.
+
+See every chart in the [gallery](gallery.qmd), built from the bundled synthetic examples.
+
+## Try it in five minutes
+
+You need [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/) and
+[just](https://just.systems/man/en/). Then:
+
+```bash
+git clone https://github.com/realslimslaney/markets-workbench.git
+cd markets-workbench
+just setup
+just demo
+```
+
+`just demo` opens the app on synthetic data: no keys and no network. The
+[tutorial](tutorials/getting-started.md) takes you from there to your first valuation of a
+real company.
+
+## The pages
+
+- [Get started](tutorials/getting-started.md): install, the demo, then your first company.
+- [Get API keys](how-to/get-api-keys.md): what each data source unlocks, what it costs and how
+  to set it up.
+- [Use the workbench](how-to/use-the-workbench.md): value a company, check the price, read
+  a chain and analyze a bond.
+- [Configuration](reference/configuration.md): environment variables, workspace files and
+  commands.
+- [Methodology](explanation/methodology.md): the models, their conventions and the data rules.
+
+::: {.callout-note}
+This is software for learning and analysis, not investment advice. The examples describe
+fictional companies, and no output is a recommendation to buy or sell anything.
+:::

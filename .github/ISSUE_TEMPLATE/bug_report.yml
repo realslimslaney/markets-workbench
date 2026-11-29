@@ -1,0 +1,50 @@
+name: Bug report
+description: Something does not work or gives a wrong number.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Never paste API keys, tokens or the contents of `.env`.
+        Market data from Yahoo Finance, Databento or Schwab is licensed to you; describe
+        it rather than pasting it. Report security problems privately instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The command or page, and a minimal workspace file if one is involved.
+        If it happens in `just demo`, say so.
+      placeholder: |
+        1. just demo
+        2. Open Valuation
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error message or output
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `uv run markets-workbench --version`.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "`just doctor` output (optional)"
+      description: It shows which keys are set but never their values.
+      render: text

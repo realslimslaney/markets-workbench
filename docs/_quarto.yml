@@ -1,0 +1,53 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - gallery.qmd
+    - tutorials/*.md
+    - how-to/*.md
+    - reference/*.md
+    - explanation/*.md
+website:
+  title: "markets-workbench"
+  description: "Equity valuation, option chains and corporate bonds in one local workbench."
+  site-url: "https://realslimslaney.github.io/markets-workbench/"
+  repo-url: "https://github.com/realslimslaney/markets-workbench"
+  repo-actions: [issue]
+  search: true
+  navbar:
+    left:
+      - text: Get started
+        href: tutorials/getting-started.md
+      - text: Gallery
+        href: gallery.qmd
+      - text: API keys
+        href: how-to/get-api-keys.md
+    right:
+      - icon: github
+        href: "https://github.com/realslimslaney/markets-workbench"
+  sidebar:
+    style: docked
+    contents:
+      - index.qmd
+      - gallery.qmd
+      - section: Tutorial
+        contents:
+          - tutorials/getting-started.md
+      - section: How-to guides
+        contents:
+          - how-to/get-api-keys.md
+          - how-to/use-the-workbench.md
+      - section: Reference
+        contents:
+          - reference/configuration.md
+      - section: Explanation
+        contents:
+          - explanation/methodology.md
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    code-copy: true

@@ -1,0 +1,28 @@
+---
+title: "Gallery"
+subtitle: "Every chart, drawn from the bundled synthetic examples"
+---
+
+These figures come from `examples/workspace/` and the synthetic option chain of demo mode,
+the same data `just demo` shows. The companies are fictional and no figure uses market data.
+Hover for values; `just gallery` rebuilds them.
+
+## Forward valuation
+
+{{< include _gallery/valuation.md >}}
+
+## What the price implies
+
+{{< include _gallery/implied.md >}}
+
+## Sum of the parts
+
+{{< include _gallery/segments.md >}}
+
+## Option chains
+
+{{< include _gallery/options.md >}}
+
+## Corporate bonds
+
+{{< include _gallery/bonds.md >}}

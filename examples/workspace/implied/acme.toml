@@ -1,0 +1,58 @@
+# Reverse DCF of Acme Industrial Corp., a FICTIONAL company used by `just demo`: what the
+# price implies. Every number is made up. Money is in dollars and shares are actual counts.
+# Tables and fields: docs/reference/configuration.md.
+
+[company]
+ticker = "ACME"
+name = "Acme Industrial Corp."
+as_of = "2026-11-18"
+source = "Synthetic example"
+
+[base]
+revenue = 9_800_000_000.0
+operating_margin = 0.13
+high_growth = 0.07
+high_years = 5
+horizon = 10
+target_margin = 0.15
+margin_years = 5
+sales_to_capital = 1.6
+tax_rate = 0.24
+cost_of_capital = 0.088
+mature_cost_of_capital = 0.08
+terminal_growth = 0.025
+failure_probability = 0.0
+cash = 650_000_000.0
+debt = 2_500_000_000.0
+shares = 410_000_000.0
+
+[market]
+price = 48.20
+price_date = "2026-11-18"
+label = "Price"
+
+[[grids]]
+solve_for = "high_growth"
+rows = { field = "target_margin", values = [0.12, 0.14, 0.16, 0.18] }
+cols = { field = "cost_of_capital", values = [0.08, 0.088, 0.096] }
+
+[scenarios.slow]
+description = "Growth fades to inflation and margins stay flat."
+source = "Synthetic example"
+high_growth = 0.03
+target_margin = 0.13
+
+[scenarios.steady]
+description = "The base case."
+source = "Synthetic example"
+
+[scenarios.strong]
+description = "A longer run of growth and wider margins."
+source = "Synthetic example"
+high_growth = 0.10
+target_margin = 0.17
+
+[weights]
+slow = 0.25
+steady = 0.5
+strong = 0.25

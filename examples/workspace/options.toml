@@ -1,0 +1,18 @@
+# The Options page's watch list: named groups of tickers, the page's default ticker, a note
+# per ticker and each ticker's continuous dividend yield (zero unless set). The companies are
+# fictional, and in demo mode every ticker gets the same synthetic chain. In your own
+# workspace/options.toml, list real tickers, for example "Broad market" = ["SPY", "QQQ"].
+
+default = "ACME"
+
+[groups]
+"Demo companies" = ["ACME", "BLTZ", "CORA"]
+
+[notes]
+ACME = "Fictional industrial company of the bundled examples."
+BLTZ = "Fictional machinery maker; ACME's peer."
+CORA = "Fictional software company with no debt."
+
+[dividend_yield]
+ACME = 0.015
+BLTZ = 0.01
