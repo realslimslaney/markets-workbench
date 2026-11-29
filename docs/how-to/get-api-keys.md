@@ -124,9 +124,12 @@ accounts. [Databento](https://databento.com) sells licensed market data. The wor
    within the budget. On the Options page, choose the Databento OPRA source.
 
 Every request is priced first with Databento's free cost endpoint, and refused if it would
-take the day's spend past `MW_DATABENTO_DAILY_BUDGET` (default \$0.25). The day's spend is
-kept in `.data/databento_spend.json`. That cap is a soft guard, so also set a usage limit in
-the Databento portal. Your Databento license covers your own use: check its redistribution
+take the day's spend past `MW_DATABENTO_DAILY_BUDGET` (default \$0.25). A request retried
+after a Databento server error counts again, since the failed attempt may still have been
+billed. The day's spend is kept in `.data/databento_spend.json`. If that file is damaged,
+purchases stop with a message until you fix it or delete it; deleting it resets today's
+recorded spend to \$0. That cap is a soft guard, so also set a usage limit in the Databento
+portal. Your Databento license covers your own use: check its redistribution
 terms before you share anything derived from it, and note that OPRA data needs an OPRA
 agreement to be redistributed.
 
@@ -157,7 +160,8 @@ chains, with Schwab's own greeks to compare against.
    Rerun setup with `--extra schwab` whenever you run it again: a plain `just setup`
    removes the Schwab client.
 
-   A browser opens for the Schwab sign-in, which writes `.data/schwab/token.json`. Your
+   A browser opens for the Schwab sign-in, which writes `.data/schwab/token.json`; on
+   macOS and Linux the workbench makes it and its folder readable by you only. Your
    browser may warn about the local certificate on `127.0.0.1`; that page is the sign-in
    callback on your own machine.
 5. Run `just doctor`. The Schwab row shows the token's age; `warn` means there is no token
