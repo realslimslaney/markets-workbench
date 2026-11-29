@@ -14,7 +14,28 @@ You need three command-line tools, on Windows, macOS or Linux:
   and every dependency for you.
 - [just](https://just.systems/man/en/packages.html), which runs the project's commands.
 
-Check them in a new terminal: `git --version`, `uv --version` and `just --version` each
+Install them with your system's package manager:
+
+```powershell
+# Windows (PowerShell)
+winget install --id Git.Git -e --source winget
+winget install --id astral-sh.uv -e
+winget install --id Casey.Just -e
+```
+
+```bash
+# macOS, with Homebrew
+brew install git uv just
+```
+
+```bash
+# Linux: install Git with your package manager if it is missing, then
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv tool install rust-just
+```
+
+Each tool's page above lists other ways to install it. Then open a new terminal, so it finds
+the new tools, and check them: `git --version`, `uv --version` and `just --version` each
 print a version.
 
 ## 2. Download and set up
