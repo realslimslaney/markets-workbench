@@ -17,7 +17,14 @@ default.
 - **Analyze a corporate bond**: price and yield, duration and convexity, G-spread and
   Z-spread, rating-index comparisons and horizon returns.
 
-See every chart in the [gallery](https://realslimslaney.github.io/markets-workbench/gallery.html).
+![The Valuation page for the fictional ACME: the target price against the share price, value per share by model, and the assumption controls](docs/images/valuation.png)
+
+| What the price implies | An option smile |
+|---|---|
+| ![The reverse DCF for ACME: the growth its share price implies, and the scenarios against the price](docs/images/implied.png) | ![The volatility smile of a synthetic ACME chain across three expiries](docs/images/options.png) |
+
+These screenshots come from `just demo`, which runs on synthetic data. See every chart in the
+[gallery](https://realslimslaney.github.io/markets-workbench/gallery.html).
 
 ## Quick start
 
