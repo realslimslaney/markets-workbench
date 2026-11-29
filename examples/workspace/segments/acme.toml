@@ -1,0 +1,63 @@
+# Sum-of-the-parts DCF of Acme Industrial Corp., a FICTIONAL company used by `just demo`.
+# Each business has its own revenue path, margin and reinvestment; the company shares one
+# tax path, cost of capital and terminal value. Every number is made up. Money is in dollars
+# and shares are actual counts. Tables and fields: docs/reference/configuration.md.
+
+[company]
+ticker = "ACME"
+name = "Acme Industrial Corp."
+as_of = "2026-11-18"
+label = "Synthetic example"
+source = "Synthetic example"
+
+[model]
+years = 10
+switch_year = 5
+cost_of_capital = 0.088
+terminal_cost_of_capital = 0.08
+terminal_growth = 0.025
+terminal_roic = 0.12
+tax_rate = 0.24
+marginal_tax_rate = 0.25
+nol = 0.0
+failure_probability = 0.0
+failure_recovery = 0.5
+debt = 2_500_000_000.0
+cash = 650_000_000.0
+minority_interests = 0.0
+non_operating_assets = 0.0
+shares = 410_000_000.0
+price = 48.20
+
+[segments.tools]
+label = "Hand and power tools"
+description = "The mature core: slow growth, steady margins."
+revenue = 6_200_000_000.0
+target_revenue = 7_800_000_000.0
+margin = 0.14
+target_margin = 0.15
+sales_to_capital = 1.8
+sales_to_capital_late = 1.8
+shape = "catch_up"
+
+[segments.automation]
+label = "Factory automation"
+description = "The growth business: fast growth, margins widening with scale."
+revenue = 2_400_000_000.0
+target_revenue = 6_400_000_000.0
+margin = 0.10
+target_margin = 0.18
+sales_to_capital = 1.2
+sales_to_capital_late = 1.5
+shape = "catch_up"
+
+[segments.services]
+label = "Service contracts"
+description = "Recurring maintenance on the installed base."
+revenue = 1_200_000_000.0
+target_revenue = 2_100_000_000.0
+margin = 0.16
+target_margin = 0.20
+sales_to_capital = 2.5
+sales_to_capital_late = 2.5
+shape = "catch_up"

@@ -1,0 +1,60 @@
+# Forward valuation of Acme Industrial Corp., a FICTIONAL company used by `just demo`.
+# Every number is made up to show the file's shape; none describes a real business.
+# Tables and fields: docs/reference/configuration.md. Money is in dollars and shares are
+# actual counts, as in a company's filings; rates are annual decimals.
+
+[company]
+ticker = "ACME"
+name = "Acme Industrial Corp."
+lens = "corporate"
+as_of = "2026-11-18"
+
+[market]
+price = 48.20  # $ per share
+price_date = "2026-11-18"
+shares = 410_000_000.0  # diluted
+net_debt = 1_850_000_000.0  # debt less cash
+target_years = 1  # scenario values rolled forward one year
+
+[wacc]
+risk_free = 0.0418  # 10-year Treasury yield
+equity_risk_premium = 0.045
+beta = 1.10
+pretax_cost_of_debt = 0.058
+tax_rate = 0.24
+debt_weight = 0.12
+
+[dcf]
+revenue = 9_800_000_000.0  # trailing twelve months
+horizon = 10
+revenue_growth = { shape = "linear", start = 0.07, end = 0.03 }
+ebit_margin = { shape = "linear", start = 0.13, end = 0.15 }
+tax_rate = 0.24
+sales_to_capital = 1.6
+terminal_growth = 0.025
+mid_year = true
+
+[multiples]
+# The company's own trailing metrics, which the peers' multiples are applied to; revenue
+# defaults to [dcf] revenue. Peers are the other companies in screen.csv in the same sector.
+ebitda = 1_540_000_000.0  # fiscal-year EBITDA
+earnings = 870_000_000.0  # trailing net income
+book_value = 4_300_000_000.0  # year-end equity
+
+[scenarios.bear]
+probability = 0.25
+revenue_growth = { shape = "linear", start = 0.03, end = 0.02 }
+ebit_margin = 0.11
+
+[scenarios.base]
+probability = 0.50
+
+[scenarios.bull]
+probability = 0.25
+revenue_growth = { shape = "linear", start = 0.10, end = 0.035 }
+ebit_margin = { shape = "linear", start = 0.14, end = 0.17 }
+
+[[grids]]
+name = "wacc_by_terminal_growth"
+rows = { field = "wacc", values = [0.08, 0.085, 0.09, 0.095, 0.10] }
+cols = { field = "terminal_growth", values = [0.015, 0.02, 0.025, 0.03] }

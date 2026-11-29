@@ -1,0 +1,50 @@
+[project]
+name = "markets-workbench"
+version = "0.1.0"
+description = "Equity valuation, option chains and corporate bonds in one local Streamlit workbench, on free data by default."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+authors = [{ name = "Brennen Slaney" }]
+dependencies = [
+    "databento>=0.80.0",
+    "numpy>=2.5.4",
+    "pandas>=2.2.0,<3.0.0",
+    "plotly>=5.24.1",
+    "polars>=2.0.0,<3",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+    "streamlit>=1.66,<1.67",
+    "xlsxwriter>=3.2.9",
+    "yfinance>=1.0",
+]
+
+[project.optional-dependencies]
+# Schwab Trader API option chains (options/schwab.py); `uv sync --extra schwab`.
+schwab = ["schwab-py>=1.5,<2"]
+
+[project.scripts]
+markets-workbench = "markets_workbench.cli:main"
+
+[project.urls]
+Documentation = "https://realslimslaney.github.io/markets-workbench/"
+Source = "https://github.com/realslimslaney/markets-workbench"
+
+[build-system]
+requires = ["uv_build>=0.9.13,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["openpyxl>=3.1.5", "pytest>=9.0", "ruff>=0.14"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+
+[tool.ruff]
+line-length = 102
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F"]
+ignore = ["E501", "E402"]

@@ -1,0 +1,31 @@
+# Editable indicative thresholds, not agency ratings or investment recommendations.
+[horizon]
+years = 1.0
+rate_shifts_bp = [-200, -100, -50, 0, 50, 100, 200]
+spread_shifts_bp = [-50, 0, 50, 100, 200]
+annual_default_probability = 0.0
+loss_given_default = 0.6
+
+[thresholds]
+spread_tolerance_bp = 25.0
+min_breakeven_vs_12m_wide = 1.0
+max_drawdown_return = -0.05
+min_coverage_percentile = 50.0
+
+[leverage_max]
+AAA = 1.0
+AA = 1.5
+A = 2.5
+BBB = 3.5
+BB = 4.5
+B = 6.0
+CCC = 99.0
+
+[coverage_min]
+AAA = 20.0
+AA = 15.0
+A = 9.0
+BBB = 5.0
+BB = 3.0
+B = 1.5
+CCC = 0.0

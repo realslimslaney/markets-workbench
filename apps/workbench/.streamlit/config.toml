@@ -1,0 +1,34 @@
+# Dark look for the workbench. The chart half of this palette is
+# src/markets_workbench/equity/terminal.py; tests/test_equity_terminal_theme.py keeps the two matched.
+[theme]
+base = "dark"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#101010"
+textColor = "#e8e8e8"
+borderColor = "#2a2a2a"
+font = "monospace"
+linkColor = "#00e5ff"
+
+# Streamlit writes white labels on primary fills (multiselect tags), so this stays dark enough
+# to read them.
+primaryColor = "#0f883a"
+
+greenTextColor = "#62cc62"
+greenBackgroundColor = "#10291a"
+redTextColor = "#ff4d4d"
+redBackgroundColor = "#2a0a0a"
+yellowTextColor = "#ffe600"
+yellowBackgroundColor = "#2a2600"
+blueTextColor = "#00e5ff"
+blueBackgroundColor = "#06262c"
+grayTextColor = "#9a9a9a"
+grayBackgroundColor = "#1a1a1a"
+
+chartCategoricalColors = ["#00e5ff", "#62cc62", "#ffb870", "#f472b6", "#a78bfa", "#fde047", "#60a5fa", "#ececec"]
+
+dataframeBorderColor = "#2a2a2a"
+dataframeHeaderBackgroundColor = "#101010"
+dataframeHeaderTextColor = "#e8e8e8"
+
+[browser]
+gatherUsageStats = false
