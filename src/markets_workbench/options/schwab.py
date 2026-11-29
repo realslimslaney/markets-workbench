@@ -20,7 +20,9 @@ them as the ``source_*`` columns for comparison with ours.
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import time
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -104,6 +106,7 @@ def client(path: Path | None = None) -> Client:
         raise SchwabAuthNeeded(f"No Schwab token at {path}. {LOGIN_HINT}")
     if age >= MAX_TOKEN_AGE_SECONDS:
         raise SchwabAuthNeeded(f"The Schwab token is {age / 86400:.1f} days old. {LOGIN_HINT}")
+    _owner_only(path)  # also tightens a token saved before this check existed
     return _auth().client_from_token_file(str(path), key, secret)
 
 
@@ -113,8 +116,31 @@ def login(path: Path | None = None) -> Path:
     path = path or token_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     callback = utils.get_env(CALLBACK_ENV) or DEFAULT_CALLBACK
-    _auth().client_from_login_flow(key, secret, callback, str(path))
+    # Files the login creates are the owner's alone from the start (POSIX), with no moment
+    # in which another user could read the new token.
+    previous = os.umask(0o077)
+    try:
+        _auth().client_from_login_flow(key, secret, callback, str(path))
+    finally:
+        os.umask(previous)
+    _owner_only(path)
     return path
+
+
+def _owner_only(path: Path) -> None:
+    """Let only the owner read the token file, and its folder when it is the default one.
+
+    schwab-py writes the token with the process's default permissions, which on a shared
+    macOS or Linux machine can let other users read a seven-day refresh token. A refresh
+    rewrites the file in place and keeps its mode, so restricting it here covers refreshes
+    too. A token kept elsewhere leaves its folder alone, since that folder may be shared. On
+    Windows chmod only sets the read-only flag, and the folder's own permissions apply.
+    """
+    if path.parent == token_path().parent:
+        with contextlib.suppress(OSError):
+            path.parent.chmod(0o700)
+    with contextlib.suppress(OSError):
+        path.chmod(0o600)
 
 
 def _number(value) -> float | None:
