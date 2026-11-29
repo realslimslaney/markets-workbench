@@ -413,6 +413,8 @@ def _grids_from_list(path: Path, raw: Any) -> list[dict[str, Any]]:
                 or not all(isinstance(v, numbers.Real) and not isinstance(v, bool) for v in values)
             ):
                 raise ValueError(f"{where}: {axis} values must be a list of at least one number")
+            if field in im.INTEGER_FIELDS and not all(float(v).is_integer() for v in values):
+                raise ValueError(f"{where}: {axis} field {field!r} counts years, so whole numbers")
             used.append(field)
         if len(set(used)) != 3:
             raise ValueError(f"{where}: rows, cols and solve_for must be three different inputs")

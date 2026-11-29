@@ -267,6 +267,32 @@ def test_the_schwab_token_is_readable_by_its_owner_only(monkeypatch, tmp_path):
     assert stat.S_IMODE(shared.stat().st_mode) == 0o755
 
 
+@pytest.mark.skipif(os.name == "nt", reason="POSIX permission bits")
+def test_a_login_over_a_readable_token_never_leaves_it_readable(monkeypatch, tmp_path):
+    """schwab-py writes into an existing token with its old mode, so a 0644 token must be
+    restricted before the write, and again when the login fails after writing."""
+    token = tmp_path / "schwab" / "token.json"
+    token.parent.mkdir()
+    token.write_text("{}")
+    token.chmod(0o644)
+    monkeypatch.setattr(schwab.utils, "get_env", lambda name: "x")
+    modes_at_write: list[int] = []
+
+    class FailingAuth:
+        @staticmethod
+        def client_from_login_flow(key, secret, callback, path):
+            modes_at_write.append(stat.S_IMODE(Path(path).stat().st_mode))
+            Path(path).write_text("{}")
+            raise RuntimeError("login failed after writing")
+
+    monkeypatch.setattr(schwab, "_auth", lambda: FailingAuth)
+    monkeypatch.setattr(schwab, "token_path", lambda: token)
+    with pytest.raises(RuntimeError, match="after writing"):
+        schwab.login(token)
+    assert modes_at_write == [0o600]
+    assert stat.S_IMODE(token.stat().st_mode) == 0o600
+
+
 def test_schwab_without_the_extra_installed_points_to_it(monkeypatch, tmp_path):
     token = tmp_path / "token.json"
     token.write_text(json.dumps({"creation_timestamp": time.time(), "token": {}}))

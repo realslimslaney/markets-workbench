@@ -42,10 +42,16 @@ from markets_workbench.equity import paths as ps
 from markets_workbench.equity import valuation as v
 from markets_workbench.equity.filenames import file_stem
 from markets_workbench.equity.lenses import blume_adjusted_beta
-from markets_workbench.equity.peer_groups import LENS_CORPORATE, LENS_HEALTH, LENS_LIFE, PEER_GROUP
+from markets_workbench.equity.peer_groups import (
+    LENS_CORPORATE,
+    LENS_HEALTH,
+    LENS_LIFE,
+    LENSES,
+    PEER_GROUP,
+)
 
-#: Lenses a config may name; the insurer lenses are seeded with a residual income table.
-LENSES: tuple[str, ...] = (LENS_CORPORATE, LENS_LIFE, LENS_HEALTH)
+#: The insurer lenses among the :data:`LENSES` a config may name; they are seeded with a
+#: residual income table.
 INSURER_LENSES: tuple[str, ...] = (LENS_LIFE, LENS_HEALTH)
 
 #: FcffInputs field -> the [market] key that fills it.

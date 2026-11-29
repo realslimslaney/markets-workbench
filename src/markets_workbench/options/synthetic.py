@@ -8,6 +8,7 @@ zero bids across many expiries, like a real chain.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 
 import numpy as np
@@ -29,7 +30,8 @@ def smile(log_moneyness: float, years: float) -> float:
     return 0.45 - 0.15 * log_moneyness + 0.30 * log_moneyness**2 - 0.05 * years
 
 
-def expiries(fetched: datetime = FETCHED, days=EXPIRY_DAYS) -> list[date]:
+def expiries(fetched: datetime = FETCHED, days: Sequence[int] = EXPIRY_DAYS) -> list[date]:
+    """Expiry dates ``days`` after the Eastern-time date of ``fetched``."""
     base = fetched.astimezone(pricing.EASTERN).date()
     return [base + timedelta(days=d) for d in days]
 
@@ -58,8 +60,8 @@ def chain_frame(
     spot: float = SPOT,
     rate: float = RATE,
     source: str = "yfinance",
-    days=EXPIRY_DAYS,
-    strikes=STRIKES,
+    days: Sequence[int] = EXPIRY_DAYS,
+    strikes: Sequence[float] = STRIKES,
     noise: np.random.Generator | None = None,
 ) -> pl.DataFrame:
     """Every strike and expiry, both sides. Without ``noise`` bid and ask sit symmetric
@@ -90,6 +92,8 @@ def chain_frame(
 def snapshot(
     *, fetched: datetime = FETCHED, spot: float = SPOT, source: str = "yfinance", **kwargs
 ) -> ChainSnapshot:
+    """The :func:`chain_frame` of the ticker TEST as a snapshot fetched at ``fetched``, with
+    the underlying at ``spot``. Other keywords go to :func:`chain_frame`."""
     return ChainSnapshot(
         ticker="TEST",
         frame=chain_frame(fetched=fetched, spot=spot, source=source, **kwargs),
@@ -106,5 +110,7 @@ NOISY_DAYS = (1, 2, 6, 9, 14, 21, 30, 44, 65, 93, 156, 247, 366, 765)
 
 
 def noisy_snapshot(seed: int = 0) -> ChainSnapshot:
+    """A snapshot over :data:`NOISY_DAYS` and strikes 40 to 192.5 in steps of 2.5, with the
+    wide, skewed, rounded quotes of a real chain; ``seed`` fixes the noise."""
     strikes = tuple(float(k) for k in np.arange(40.0, 195.0, 2.5))
     return snapshot(days=NOISY_DAYS, strikes=strikes, noise=np.random.default_rng(seed))

@@ -264,6 +264,20 @@ def _ledger_lock(timeout: float = 30.0) -> Iterator[None]:
             _unlock(handle)
 
 
+def _valid_quote(cost: object) -> float:
+    """A cost quote as a finite, non-negative float; anything else stops the purchase.
+
+    A NaN compares False against every bound, so it would pass both the ``max_cost`` skip and
+    the budget check and reach the paid endpoint; a negative quote would lower today's
+    recorded spend.
+    """
+    if isinstance(cost, bool) or not isinstance(cost, int | float):
+        raise RuntimeError(f"Databento quoted a cost that is not a number ({cost!r}); nothing bought")
+    if not math.isfinite(cost) or cost < 0:
+        raise RuntimeError(f"Databento quoted an invalid cost ({cost!r}); nothing bought")
+    return float(cost)
+
+
 def guarded_get_range(client: db.Historical, *, max_cost: float | None = None, **query):
     """One ``timeseries.get_range`` call behind the cost guard, as a pandas frame.
 
@@ -277,7 +291,7 @@ def guarded_get_range(client: db.Historical, *, max_cost: float | None = None, *
     gateway error may still have been billed. With ``max_cost``, a query quoted above it is
     skipped and None returned, for optional extras such as open interest.
     """
-    cost = _with_retry(lambda: client.metadata.get_cost(**query))
+    cost = _valid_quote(_with_retry(lambda: client.metadata.get_cost(**query)))
     if max_cost is not None and cost > max_cost:
         return None
     attempts, backoff_s = 3, 2.0

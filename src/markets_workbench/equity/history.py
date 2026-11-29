@@ -61,7 +61,7 @@ class HistoryItem:
 
     ``instant`` marks a balance (an instant at the fiscal year end) rather than a flow
     (the fiscal-year duration). ``components`` apply when no alias has the year: the sum
-    of the first component's value and, when filed, the second's (total debt).
+    of the components filed for it, so one filed alone also counts (total debt).
     """
 
     key: str
@@ -309,7 +309,11 @@ def statement_history(
 
 
 def _fill_components(grid: pl.DataFrame, picked: pl.DataFrame, item: HistoryItem) -> pl.DataFrame:
-    """Fill ``item``'s null years with its first component plus the second when filed."""
+    """Fill ``item``'s null years with the sum of whichever of its components were filed.
+
+    For total debt that is the noncurrent and current portions together, or the one filed
+    alone, as the screen counts it (``screen.frames._debt_near``).
+    """
     parts = [
         picked.filter(pl.col("pick") == f"{item.key}#{n}")
         .drop("pick")
@@ -318,16 +322,13 @@ def _fill_components(grid: pl.DataFrame, picked: pl.DataFrame, item: HistoryItem
     ]
     combined = parts[0]
     for part in parts[1:]:
-        combined = combined.join(part, on="fiscal_year", how="left")
-    extra = range(1, len(parts))
-    value = pl.sum_horizontal(pl.col("v0"), *[pl.col(f"v{n}").fill_null(0.0) for n in extra])
-    tag = pl.concat_str(
-        [pl.col("t0"), *[pl.lit(" + ") + pl.col(f"t{n}") for n in extra]], ignore_nulls=True
-    )
+        combined = combined.join(part, on="fiscal_year", how="full", coalesce=True)
+    every = range(len(parts))
+    filed = pl.any_horizontal([pl.col(f"v{n}").is_not_null() for n in every])
+    value = pl.when(filed).then(pl.sum_horizontal([pl.col(f"v{n}").fill_null(0.0) for n in every]))
+    tag = pl.concat_str([pl.col(f"t{n}") for n in every], separator=" + ", ignore_nulls=True)
     taxonomies = (
-        pl.concat_list("x0", *[f"x{n}" for n in extra])
-        .list.drop_nulls()
-        .list.unique(maintain_order=True)
+        pl.concat_list([f"x{n}" for n in every]).list.drop_nulls().list.unique(maintain_order=True)
     )
     combined = combined.select(
         "fiscal_year",
