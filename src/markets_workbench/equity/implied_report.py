@@ -381,6 +381,43 @@ def _scenarios_from_dict(
     return scenarios, notes
 
 
+def _grids_from_list(path: Path, raw: Any) -> list[dict[str, Any]]:
+    """``[[grids]]`` checked the way the report solves them, so a mistake names itself.
+
+    Each grid solves for one of :data:`implied.SOLVE_BOUNDS` across two other single-number
+    inputs, each ``{ field = "...", values = [...] }`` with at least one number.
+    """
+    if not isinstance(raw, list) or not all(isinstance(spec, dict) for spec in raw):
+        raise ValueError(f"{path}: grids must be an array of tables ([[grids]])")
+    for i, spec in enumerate(raw, start=1):
+        where = f"{path}: [[grids]] entry {i}"
+        solve_for = spec.get("solve_for")
+        if solve_for not in im.SOLVE_BOUNDS:
+            raise ValueError(
+                f"{where}: solve_for must be one of {', '.join(im.SOLVE_BOUNDS)}, not {solve_for!r}"
+            )
+        used = [solve_for]
+        for axis in ("rows", "cols"):
+            table = spec.get(axis)
+            if not isinstance(table, dict) or "field" not in table or "values" not in table:
+                raise ValueError(f'{where}: {axis} must be {{ field = "...", values = [...] }}')
+            field, values = table["field"], table["values"]
+            if field not in im.FIELD_NAMES:
+                raise ValueError(f"{where}: {axis} field {im.unknown_input_message(field)}")
+            if field not in im.SCALAR_FIELDS:
+                raise ValueError(f"{where}: {axis} field {field!r} is a schedule, not a number")
+            if (
+                not isinstance(values, list)
+                or not values
+                or not all(isinstance(v, numbers.Real) and not isinstance(v, bool) for v in values)
+            ):
+                raise ValueError(f"{where}: {axis} values must be a list of at least one number")
+            used.append(field)
+        if len(set(used)) != 3:
+            raise ValueError(f"{where}: rows, cols and solve_for must be three different inputs")
+    return list(raw)
+
+
 def load_config(path: Path, *, price: float | None = None) -> ImpliedConfig:
     """Parse a config file. ``price`` overrides the file's price (and the target it implies).
 
@@ -393,10 +430,17 @@ def load_config(path: Path, *, price: float | None = None) -> ImpliedConfig:
     :data:`LIFTED_INPUTS` on the ``[base]`` inputs (the compute settings and the operating
     schedule unless it says ``in_value = false``, the capital rows as ``committed_capital``
     when it says ``capital_floor = true``), so ``[base]`` may not set any of them too. A
-    ``[funding]`` table (:func:`funding_from_dict`) needs ``[base] shares``.
+    ``[funding]`` table (:func:`funding_from_dict`) needs ``[base] shares``. A ``[base]``
+    key that is not an input stops the load, naming the nearest input, and so does a
+    ``[[grids]]`` entry the report could not solve (:func:`_grids_from_list`).
     """
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
     company = raw["company"]
+    unknown = [key for key in raw["base"] if key not in im.FIELD_NAMES]
+    if unknown:
+        raise ValueError(
+            f"{path}: [base] " + "; ".join(im.unknown_input_message(key) for key in unknown)
+        )
     if "commitments" in raw:
         clash = sorted(set(raw["base"]) & set(LIFTED_INPUTS))
         if clash:
@@ -467,7 +511,7 @@ def load_config(path: Path, *, price: float | None = None) -> ImpliedConfig:
         market=market,
         price=use_price,
         price_date=None if price is not None else price_date,
-        grids=list(raw.get("grids", [])),
+        grids=_grids_from_list(path, raw.get("grids", [])),
         scenarios=scenarios,
         tree=tree,
         weights=weights,

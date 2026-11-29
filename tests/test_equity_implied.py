@@ -535,6 +535,11 @@ class TestSolve:
         with pytest.raises(ValueError):
             im.solve(_base(), target_equity=100.0, field="nonsense")
 
+    def test_a_field_without_a_default_bracket_is_a_value_error(self):
+        # It was a KeyError from SOLVE_BOUNDS, which a config's solve_for could reach.
+        with pytest.raises(ValueError, match="no default bracket to solve for 'cash'"):
+            im.solve(_base(), target_equity=100.0, field="cash")
+
 
 class TestGrid:
     def test_grid_shape_and_monotone_direction(self):
@@ -587,6 +592,44 @@ class TestGrid:
                 rows=("high_growth", [0.1]),
                 cols=("target_margin", [0.2]),
             )
+
+    def test_a_misspelled_axis_stops_before_any_cell(self):
+        # It was a TypeError from dataclasses.replace inside the first cell.
+        with pytest.raises(ValueError, match=r"'target_margn' is not an input \(did you mean"):
+            im.implied_grid(
+                _base(),
+                target_equity=300.0,
+                solve_for="high_growth",
+                rows=("cost_of_capital", [0.10]),
+                cols=("target_margn", [0.20]),
+            )
+
+    def test_a_solve_for_without_a_bracket_stops_before_any_cell(self):
+        # Caught per cell, its ValueError would have marked every cell unsolved instead.
+        with pytest.raises(ValueError, match="no default bracket"):
+            im.implied_grid(
+                _base(),
+                target_equity=300.0,
+                solve_for="cash",
+                rows=("cost_of_capital", [0.10]),
+                cols=("target_margin", [0.20]),
+            )
+
+    def test_a_schedule_cannot_be_an_axis(self):
+        with pytest.raises(ValueError, match="'committed_firm' is a schedule"):
+            im.implied_grid(
+                _base(),
+                target_equity=300.0,
+                solve_for="high_growth",
+                rows=("committed_firm", [0.10]),
+                cols=("target_margin", [0.20]),
+            )
+
+    def test_the_nearest_input_is_named(self):
+        assert im.unknown_input_message("sales_to_captial") == (
+            "'sales_to_captial' is not an input (did you mean 'sales_to_capital'?)"
+        )
+        assert im.unknown_input_message("zzz") == "'zzz' is not an input"
 
 
 class TestScenarios:

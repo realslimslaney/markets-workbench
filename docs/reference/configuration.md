@@ -59,9 +59,8 @@ which use TOML dates (`2026-11-18`).
 
 An unknown table or key stops the load with a message that names it, except in three places
 that ignore what they do not use: `options.toml`, a segment file's `[company]`, and a
-reverse-DCF file's extra tables and its `[company]` and `[base]` keys. A misspelled `[base]`
-input therefore keeps its default without a warning, so check its spelling against the
-table below.
+reverse-DCF file's extra tables and its `[company]` keys. An unknown `[base]` key in a
+reverse-DCF file stops the load too, with the name of the nearest input.
 
 ### `valuation/<TICKER>.toml`
 
@@ -104,7 +103,7 @@ it with `valuation/ACME.toml` for its consistency checks.
 | `[company]` | `ticker` | `name` (the ticker), `as_of` (a date; `[commitments]` and `[funding]` need it), `source` (`user`) |
 | `[base]` | `revenue` (\$), `operating_margin`, `high_growth`, `target_margin`, `cost_of_capital` | `high_years` (5), `horizon` (10), `margin_years` (10), `sales_to_capital` (3.0), `tax_rate` (0.25), `nol` (\$; 0), `mature_cost_of_capital` (`cost_of_capital`), `terminal_growth` (0.04), `terminal_roic` (the terminal cost of capital), `failure_probability` (0), `failure_recovery` (0.5), `liquidation_value`, `cash`, `debt` (\$; each 0), `shares` (a count; without it the price gives no market value); a shift from `shock_year` on: `shock_growth_delta`, `shock_margin_delta`, `shock_cost_of_capital_delta` (each 0); and `compute_ratio`, `target_compute_ratio`, `committed_firm`, `committed_conditional`, `conditional_weight` (1) and `committed_capital`, which a `[commitments]` table sets instead |
 | `[market]` | | `price` (\$ per share; with `[base] shares` it gives the market value to solve for), `price_date`, `label` (`Market cap`), and `"<name>" = <equity value in $>` pairs to solve for too |
-| `[[grids]]` | `solve_for`: `high_growth`, `target_margin`, `cost_of_capital`, `sales_to_capital` or `failure_probability`; `rows` and `cols`, each `{ field = "...", values = [...] }` on two other `[base]` fields | |
+| `[[grids]]` | `solve_for`: `high_growth`, `target_margin`, `cost_of_capital`, `sales_to_capital` or `failure_probability`; `rows` and `cols`, each `{ field = "...", values = [...] }` on two other single-number `[base]` inputs, with at least one number in `values` | |
 | `[scenarios.<name>]` | | `[base]` overrides, plus `description` and `source` text. `expected value` and names that start with `implied at` are reserved |
 | `[weights]` | | `<scenario> = <weight>`, scaled to sum to 1 |
 | `[regulation]` | `event_year`, `probability`, and `[regulation.branches.<name>]` tables, each a `probability` plus `[base]` overrides | |

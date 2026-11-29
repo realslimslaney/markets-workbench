@@ -31,7 +31,8 @@ has a filled-in file of every kind to copy from. Field-by-field tables are in
 
 1. Copy `examples/workspace/implied/acme.toml` to `workspace/implied/<ticker>.toml`, with
    the ticker in lower case, and set the company's revenue, margins, cost of capital, cash,
-   debt, shares and price. Spell the `[base]` keys exactly: a misspelled one is ignored.
+   debt, shares and price. A misspelled `[base]` key stops the load with the name of the
+   nearest input.
 2. Open **What the price implies**. The headline is the growth rate that makes the model's
    value equal the price; the grids solve for one input across two others, and the
    scenarios show where your cases sit against the market.

@@ -66,6 +66,7 @@ No I/O here. Inputs come from ``workspace/implied/*.toml`` through
 
 from __future__ import annotations
 
+import difflib
 import math
 import numbers
 from collections.abc import Callable, Mapping
@@ -279,10 +280,18 @@ SCALAR_FIELDS: tuple[str, ...] = tuple(
 def inputs_from_dict(raw: dict[str, Any]) -> DcfInputs:
     """Build :class:`DcfInputs` from a mapping, ignoring keys that are not inputs.
 
-    Lets a TOML ``[base]`` table carry ``source_note`` style annotations alongside the
-    numbers.
+    A config file's ``[base]`` table is stricter: ``load_config`` in
+    :mod:`markets_workbench.equity.implied_report` stops on a key that is not an input
+    (:func:`unknown_input_message`), so a misspelled input cannot keep its default.
     """
     return DcfInputs(**{k: v for k, v in raw.items() if k in FIELD_NAMES})
+
+
+def unknown_input_message(key: str) -> str:
+    """``'x' is not an input``, with the nearest input name when one is close."""
+    close = difflib.get_close_matches(key, FIELD_NAMES, n=1)
+    hint = f" (did you mean {close[0]!r}?)" if close else ""
+    return f"{key!r} is not an input{hint}"
 
 
 def growth_path(inputs: DcfInputs) -> list[float]:
@@ -766,6 +775,22 @@ SOLVE_BOUNDS: dict[str, tuple[float, float]] = {
 }
 
 
+def _bracket(field: str, bounds: tuple[float, float] | None) -> tuple[float, float]:
+    """``bounds`` when given, else the field's :data:`SOLVE_BOUNDS` entry.
+
+    A ValueError, not a KeyError, for an input without a default bracket, so a config's
+    ``solve_for`` mistake reads as one.
+    """
+    if bounds is not None:
+        return bounds
+    if field not in SOLVE_BOUNDS:
+        raise ValueError(
+            f"no default bracket to solve for {field!r}: solve for one of "
+            f"{', '.join(SOLVE_BOUNDS)}, or pass bounds"
+        )
+    return SOLVE_BOUNDS[field]
+
+
 class NoSolutionError(ValueError):
     """Raised when no value of the solved input inside its bracket reproduces the target."""
 
@@ -845,7 +870,7 @@ def solve(
     """
     if field not in FIELD_NAMES:
         raise ValueError(f"unknown input {field!r}")
-    lo, hi = bounds or SOLVE_BOUNDS[field]
+    lo, hi = _bracket(field, bounds)
     if mesh < 1:
         raise ValueError("mesh must be at least 1")
     xs = [lo + (hi - lo) * i / mesh for i in range(mesh + 1)]
@@ -920,8 +945,17 @@ def implied_grid(
     """
     row_field, row_values = rows
     col_field, col_values = cols
+    # Checked before any cell: the per-cell ValueError below means "no solution here", so a
+    # mistake in the grid itself must not reach it.
+    for name in (row_field, col_field, solve_for):
+        if name not in FIELD_NAMES:
+            raise ValueError(unknown_input_message(name))
+    for name in (row_field, col_field):
+        if name not in SCALAR_FIELDS:
+            raise ValueError(f"{name!r} is a schedule, not a single-number input")
     if len({row_field, col_field, solve_for}) != 3:
         raise ValueError("rows, cols and solve_for must be three different inputs")
+    _bracket(solve_for, bounds)
     out = []
     for r in row_values:
         for c in col_values:

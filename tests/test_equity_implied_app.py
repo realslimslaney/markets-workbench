@@ -272,6 +272,21 @@ def test_no_configs_is_an_error(workspace: Path) -> None:
     assert app.error[0].value.startswith("No configs found in")
 
 
+def test_a_config_that_does_not_load_shows_its_error(workspace: Path) -> None:
+    """A misspelled [base] key stops the page with the file's error, not a traceback."""
+    text = EXAMPLE.read_text(encoding="utf-8").replace(
+        "sales_to_capital = 1.6", "sales_to_captial = 1.6"
+    )
+    (workspace / "implied" / "aaa.toml").write_text(text, encoding="utf-8")  # sorts first
+    app = AppTest.from_file(str(workspace.parent / "navigation.py"), default_timeout=60)
+    app.run()
+    assert not app.exception
+    assert _config_box(app).value.stem == "aaa"
+    (error,) = app.error
+    assert "'sales_to_captial' is not an input (did you mean 'sales_to_capital'?)" in error.value
+    assert not app.metric
+
+
 def test_implied_row_matches_headline_after_moving_growth(at: AppTest) -> None:
     """The implied scenario keeps every slider and swaps in only the solved input."""
     at.slider(key="a_high_growth").set_value(0.12)
