@@ -275,6 +275,11 @@ FIELD_NAMES: frozenset[str] = frozenset(f.name for f in fields(DcfInputs))
 SCALAR_FIELDS: tuple[str, ...] = tuple(
     f.name for f in fields(DcfInputs) if f.name not in SCHEDULE_FIELDS
 )
+#: Single-number inputs that count whole years (the horizon and the stage lengths): a grid
+#: over one of them takes whole numbers and passes them on as integers.
+INTEGER_FIELDS: frozenset[str] = frozenset(
+    f.name for f in fields(DcfInputs) if f.type in (int, "int", int | None, "int | None")
+)
 
 
 def inputs_from_dict(raw: dict[str, Any]) -> DcfInputs:
@@ -927,6 +932,16 @@ _GRID_SCHEMA_TAIL = {
 }
 
 
+def _typed_axis(name: str, values: list[float]) -> list[float]:
+    """Grid values as the input takes them; a count of years (:data:`INTEGER_FIELDS`) must be
+    whole and becomes an integer."""
+    if name not in INTEGER_FIELDS:
+        return list(values)
+    if not all(float(v).is_integer() for v in values):
+        raise ValueError(f"{name!r} counts years, so its grid values must be whole numbers")
+    return [int(v) for v in values]
+
+
 def implied_grid(
     inputs: DcfInputs,
     *,
@@ -956,6 +971,9 @@ def implied_grid(
     if len({row_field, col_field, solve_for}) != 3:
         raise ValueError("rows, cols and solve_for must be three different inputs")
     _bracket(solve_for, bounds)
+    # A count of years goes on as an integer: the horizon reaches range(), which refuses 10.0
+    # with a TypeError the per-cell handler would not catch.
+    row_values, col_values = _typed_axis(row_field, row_values), _typed_axis(col_field, col_values)
     out = []
     for r in row_values:
         for c in col_values:

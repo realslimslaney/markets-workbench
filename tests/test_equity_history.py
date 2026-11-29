@@ -182,6 +182,24 @@ def test_debt_components_and_52_53_week_years(frames):
     assert _item(history, "net_income").get_column("value").null_count() == 3
 
 
+def test_a_year_with_only_the_current_portion_counts_it_as_the_debt(frames):
+    """A short-term borrower files only the current portion. The screen counts it as total
+    debt, so the history does too, instead of leaving the year empty."""
+    last = date(2026, 1, 3)
+    noncurrent_last = (
+        (pl.col("cik") == BETA)
+        & (pl.col("tag") == "LongTermDebtNoncurrent")
+        & (pl.col("end") == last)
+    )
+    debt = _item(h.statement_history(frames.filter(~noncurrent_last), BETA), "total_debt")
+    assert debt.get_column("value").to_list() == [30.0, 31.0, 3.0]
+    assert debt.get_column("tag").to_list() == [
+        "LongTermDebtNoncurrent",
+        "LongTermDebtNoncurrent",
+        "LongTermDebtCurrent",
+    ]
+
+
 def test_years_keeps_the_latest(frames):
     history = h.statement_history(frames, ALPHA, years=3)
     assert history.get_column("fiscal_year").unique().sort().to_list() == [2023, 2024, 2025]

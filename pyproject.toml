@@ -1,6 +1,6 @@
 [project]
 name = "markets-workbench"
-version = "1.0.0"
+version = "1.0.1"
 description = "Equity valuation, option chains and corporate bonds in one local Streamlit workbench, on free data by default."
 readme = "README.md"
 requires-python = ">=3.13"

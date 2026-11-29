@@ -179,6 +179,10 @@ _AXES = (
             'solve_for = "target_margin"\n' + _AXES,
             "rows, cols and solve_for must be three different inputs",
         ),
+        (
+            'solve_for = "high_growth"\n' + _AXES.replace("cost_of_capital", "horizon"),
+            "rows field 'horizon' counts years, so whole numbers",
+        ),
     ],
 )
 def test_a_grid_the_report_cannot_solve_stops_the_load(tmp_path, grid, message):
@@ -224,6 +228,18 @@ def test_a_valid_grid_still_loads_and_solves(tmp_path):
     cfg = report.load_config(_write(tmp_path, "\n[market]\nprice = 12.0\n" + grid))
     assert [spec["solve_for"] for spec in cfg.grids] == ["high_growth"]
     result = report.run(cfg)
+    assert result.grids and all(frame.height == 4 for _, _, frame in result.grids)
+
+
+def test_a_grid_over_a_count_of_years_runs_with_whole_numbers(tmp_path):
+    """The horizon reaches range(): a grid over it once passed 10.0 and crashed mid-run."""
+    grid = (
+        '\n[[grids]]\nsolve_for = "high_growth"\n'
+        'rows = { field = "horizon", values = [10, 12] }\n'
+        'cols = { field = "target_margin", values = [0.2, 0.3] }\n'
+    )
+    cfg = report.load_config(_write(tmp_path, "\n[market]\nprice = 12.0\n" + grid))
+    result = report.run(cfg)  # raised TypeError from range(10.0) before
     assert result.grids and all(frame.height == 4 for _, _, frame in result.grids)
 
 

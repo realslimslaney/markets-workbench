@@ -240,6 +240,19 @@ def test_guarded_get_range_refuses_over_budget_before_buying(tmp_path, monkeypat
     assert client.bought == []
 
 
+@pytest.mark.parametrize("quote", [float("nan"), float("inf"), -0.01, "0.01", None, True])
+def test_guarded_get_range_refuses_a_quote_that_is_not_a_valid_cost(tmp_path, monkeypatch, quote):
+    """A NaN quote compares False against the cap, so without this check it would be bought
+    even with a zero budget; the ledger stays untouched and nothing is bought."""
+    monkeypatch.setattr(dbp, "_ledger_path", lambda: tmp_path / "spend.json")
+    monkeypatch.setenv(dbp.DAILY_BUDGET_ENV, "0")
+    client = _GuardedClient(quote)
+    with pytest.raises(RuntimeError, match="nothing bought"):
+        dbp.guarded_get_range(client, max_cost=1.0, dataset="OPRA.PILLAR", schema="statistics")
+    assert client.bought == []
+    assert not (tmp_path / "spend.json").exists()
+
+
 def test_guarded_get_range_skips_a_query_over_max_cost(tmp_path, monkeypatch):
     monkeypatch.setattr(dbp, "_ledger_path", lambda: tmp_path / "spend.json")
     client = _GuardedClient(0.05)

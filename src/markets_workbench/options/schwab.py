@@ -118,12 +118,18 @@ def login(path: Path | None = None) -> Path:
     callback = utils.get_env(CALLBACK_ENV) or DEFAULT_CALLBACK
     # Files the login creates are the owner's alone from the start (POSIX), with no moment
     # in which another user could read the new token.
+    # schwab-py rewrites an existing token in place, which keeps its mode, so a token saved
+    # before this check is restricted first; the finally covers a login that fails after
+    # writing.
     previous = os.umask(0o077)
     try:
+        if path.exists():
+            _owner_only(path)
         _auth().client_from_login_flow(key, secret, callback, str(path))
     finally:
         os.umask(previous)
-    _owner_only(path)
+        if path.exists():
+            _owner_only(path)
     return path
 
 

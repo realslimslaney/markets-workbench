@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from typing import Any
 
 import polars as pl
 
@@ -13,6 +14,8 @@ SETTLEMENT = date(2026, 11, 15)
 
 
 def raw_config() -> dict:
+    """A synthetic 6% note of issuer ABC maturing 2031-11-15, as the tables a bond file
+    parses to: terms, a quote, a flat 6% par curve, a view and a source for each input."""
     return {
         "bond": {
             "issuer_ticker": "ABC",
@@ -46,13 +49,17 @@ def raw_config() -> dict:
     }
 
 
-def config(**kwargs) -> bc.BondConfig:
+def config(**kwargs: Any) -> bc.BondConfig:
+    """:func:`raw_config` parsed with the shipped defaults, named ABC_2031; each keyword
+    replaces one whole top-level table, as in ``config(market={...})``."""
     raw = raw_config()
     raw.update(kwargs)
     return bc.config_from_dict(raw, defaults=bc.load_defaults(bc.default_path()), name="ABC_2031")
 
 
 def scores() -> pl.DataFrame:
+    """Screen rows for the issuer ABC and its peers: three passing Technology peers, one that
+    fails the filters and one in another sector."""
     rows = []
     for ticker, coverage, fcf_ratio, sector, passes in (
         ("ABC", 10, 0.2, "Technology", True),
@@ -90,6 +97,8 @@ def scores() -> pl.DataFrame:
 
 
 def history() -> pl.DataFrame:
+    """OAS index history for the A, BBB and BB buckets: 100 days before settlement, on
+    settlement, and one day after, which an analysis as of settlement must ignore."""
     return pl.DataFrame(
         [
             {
