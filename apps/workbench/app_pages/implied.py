@@ -7,6 +7,7 @@ moved live. All math is in :mod:`markets_workbench.equity.implied`; charts come 
 
 from __future__ import annotations
 
+import tomllib
 from dataclasses import replace
 from pathlib import Path
 
@@ -208,9 +209,22 @@ def _funding_inputs(state: dict) -> tuple[fd.FundingInputs, list[str]]:
     return funding, notes
 
 
-def _load(path: str) -> report.ImpliedConfig:
-    """Parse the config on every rerun: plain TOML, so edits show up at once."""
-    return report.load_config(Path(path))
+def _load(path: str, price: float | None = None) -> report.ImpliedConfig:
+    """Parse the config on every rerun: plain TOML, so edits show up at once.
+
+    A file that does not load stops the page with its error in the main area, as the
+    Valuation page does, instead of a traceback.
+    """
+    try:
+        return report.load_config(Path(path), price=price)
+    except (ValueError, KeyError, TypeError, tomllib.TOMLDecodeError) as exc:
+        # The file's fault: KeyError is a missing table, TypeError a [base] missing an input.
+        detail = f"missing {exc}" if isinstance(exc, KeyError) else str(exc)
+        if path not in detail:
+            detail = f"{Path(path).name}: {detail}"
+        _problem.error(detail, icon=":material/error:")
+        _problem.caption("Fix the file and rerun the page.")
+        st.stop()
 
 
 @st.cache_data(max_entries=256)
@@ -239,6 +253,9 @@ if not configs:
     st.error(f"No configs found in {CONTENT_DIR}", icon=":material/folder_off:")
     st.stop()
 
+# Where a config that does not load says why (`_load`), above the page's content.
+_problem = st.container()
+
 # Sidebar: which company, which market value, and the assumptions to move.
 with st.sidebar:
     st.header("Company")
@@ -254,7 +271,7 @@ with st.sidebar:
             step=1.0,
             help=f"Config price {cfg.price} on {cfg.price_date}" if cfg.price else None,
         )
-        cfg = report.load_config(chosen, price=price)
+        cfg = _load(str(chosen), price)
         base = cfg.base
     market_label = st.selectbox("Market value to back into", list(cfg.market))
     target = cfg.market[market_label]
@@ -452,9 +469,11 @@ st.caption(
     "See the Methodology page for sources, limits and disclosures."
 )
 st.caption(
-    f"Filing data as of {cfg.as_of}; base revenue {charts.money(base.revenue)} at a "
-    f"{base.operating_margin:.1%} operating margin. Backing into {market_label} of "
-    f"{charts.money(target)}."
+    _md(
+        f"Filing data as of {cfg.as_of}; base revenue {charts.money(base.revenue)} at a "
+        f"{base.operating_margin:.1%} operating margin. Backing into {market_label} of "
+        f"{charts.money(target)}."
+    )
 )
 
 solved = _solve(live, target, solve_for)

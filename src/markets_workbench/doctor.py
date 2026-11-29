@@ -34,7 +34,7 @@ def offline_checks(env: Callable[[str], str | None] = utils.get_env) -> list[Che
     agent = env("SEC_EDGAR_USER_AGENT") or ""
     if not agent:
         checks.append(Check("SEC_EDGAR_USER_AGENT", "missing",
-                            "set it to 'your-app your@email' as SEC asks",
+                            "set it to a name and a contact email, as SEC asks",
                             "Start page and filings (SEC EDGAR)"))  # fmt: skip
     elif "@" not in agent:
         checks.append(Check("SEC_EDGAR_USER_AGENT", "warn", "no contact email in it",

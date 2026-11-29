@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import shutil
 from dataclasses import replace
 from pathlib import Path
@@ -130,10 +131,13 @@ def test_the_example_is_in_the_dollars_the_page_reads(page: AppTest) -> None:
     # The tools business reaches $7.8B in year 10, shown on the $B slider as 7.8.
     assert page.slider(key="g_tools_target").value == pytest.approx(7.8)
     captions = [c.value for c in page.caption]
-    assert any(c.startswith("Revenue rises from $9.80B to ") for c in captions)
+    # Escaped: two bare dollar signs in one caption would render the text between as math.
+    assert any(c.startswith("Revenue rises from \\$9.80B to \\$") for c in captions)
     page.segmented_control[0].set_value("Inputs").run()
     assert not page.exception
-    assert any(c.value.endswith("0.41B shares.") for c in page.caption)
+    (inputs,) = [c.value for c in page.caption if c.value.endswith("0.41B shares.")]
+    assert "debt \\$" in inputs and "cash \\$" in inputs and "proceeds \\$" in inputs
+    assert re.search(r"(?<!\\)\$", inputs) is None
 
 
 def test_segment_sliders_move_the_value_and_reset_restores_it(page: AppTest, workspace: Path) -> None:

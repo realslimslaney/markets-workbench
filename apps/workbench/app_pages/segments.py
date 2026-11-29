@@ -39,6 +39,11 @@ def _usd(value: float | None) -> str:
     return "n/a" if value is None else f"{'-' if value < 0 else ''}${abs(value):,.2f}"
 
 
+def _md(text: str) -> str:
+    """Text for Streamlit Markdown, with dollar signs escaped: two of them would read as math."""
+    return text.replace("$", "\\$")
+
+
 def _span(default: float, low: float, high: float) -> tuple[float, float]:
     """Slider bounds: the usual range, widened so the file's value sits inside it."""
     return min(low, default), max(high, default)
@@ -201,9 +206,11 @@ if result.per_share <= 0:
     )
 final_revenue = result.projection.get_column("revenue")[-1]
 st.caption(
-    f"Revenue rises from {sg.money(sum(s.revenue for s in result.model.segments))} to "
-    f"{sg.money(final_revenue)} in year {result.model.years}; reinvestment over those years "
-    f"totals {sg.money(result.projection.get_column('reinvestment').sum())}."
+    _md(
+        f"Revenue rises from {sg.money(sum(s.revenue for s in result.model.segments))} to "
+        f"{sg.money(final_revenue)} in year {result.model.years}; reinvestment over those "
+        f"years totals {sg.money(result.projection.get_column('reinvestment').sum())}."
+    )
 )
 
 view = (
@@ -272,9 +279,11 @@ elif view == "Projection":
         alt="Company free cash flow projection",
     )
     st.caption(
-        f"Terminal year: free cash flow {sg.money(result.terminal_fcff)}, terminal value "
-        f"{sg.money(result.terminal_value)}, present value {sg.money(result.pv_terminal)}; "
-        f"explicit years {sg.money(result.pv_explicit)}."
+        _md(
+            f"Terminal year: free cash flow {sg.money(result.terminal_fcff)}, terminal value "
+            f"{sg.money(result.terminal_value)}, present value {sg.money(result.pv_terminal)}; "
+            f"explicit years {sg.money(result.pv_explicit)}."
+        )
     )
 else:
     rows = [
@@ -303,9 +312,11 @@ else:
     )
     m = result.model
     st.caption(
-        f"Company: cost of capital {m.cost_of_capital:.2%} then {m.terminal_cost_of_capital:.2%}; "
-        f"growth in perpetuity {m.terminal_growth:.2%}; return on capital in perpetuity "
-        f"{m.terminal_roic:.0%}; tax {m.tax_rate:.0%} then {m.marginal_tax_rate:.0%}; debt "
-        f"{sg.money(m.debt)}, cash {sg.money(m.cash)}, offering proceeds "
-        f"{sg.money(m.ipo_proceeds)}; {m.shares / 1e9:,.2f}B shares."
+        _md(
+            f"Company: cost of capital {m.cost_of_capital:.2%} then "
+            f"{m.terminal_cost_of_capital:.2%}; growth in perpetuity {m.terminal_growth:.2%}; "
+            f"return on capital in perpetuity {m.terminal_roic:.0%}; tax {m.tax_rate:.0%} then "
+            f"{m.marginal_tax_rate:.0%}; debt {sg.money(m.debt)}, cash {sg.money(m.cash)}, "
+            f"offering proceeds {sg.money(m.ipo_proceeds)}; {m.shares / 1e9:,.2f}B shares."
+        )
     )

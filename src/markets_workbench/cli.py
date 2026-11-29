@@ -157,13 +157,13 @@ def cmd_schwab_login(args: argparse.Namespace) -> int:
     try:
         from markets_workbench.options import schwab
     except ImportError as exc:  # schwab-py is the optional extra
-        raise SystemExit("Install the extra first: uv sync --extra schwab") from exc
+        raise SystemExit("Install the extra first: just setup --extra schwab") from exc
     try:
         path = schwab.login()
     except schwab.SchwabAuthNeeded as exc:
         raise SystemExit(str(exc)) from exc
     except ImportError as exc:
-        raise SystemExit("Install the extra first: uv sync --extra schwab") from exc
+        raise SystemExit("Install the extra first: just setup --extra schwab") from exc
     print(f"Saved the Schwab token to {path}; it lasts seven days.")
     return 0
 
@@ -366,7 +366,13 @@ def build_parser() -> argparse.ArgumentParser:
     bond.add_argument("--scaffold", action="store_true", help="write an unfilled input template")
     bond.add_argument("--ticker", help="optional issuer to seed from screen.csv")
     bond.add_argument("--overwrite", action="store_true", help="allow scaffold replacement")
-    bond.add_argument("--curve-date", type=date.fromisoformat, default=None)
+    bond.add_argument(
+        "--curve-date",
+        type=date.fromisoformat,
+        default=None,
+        help="date of the FRED Treasury curve for a file without [curve], YYYY-MM-DD "
+        "(default the settlement date; not after it)",
+    )
     bond.add_argument(
         "--no-fred", action="store_true", help="use the file curve and make no FRED requests"
     )

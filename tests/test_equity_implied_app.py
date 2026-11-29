@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import shutil
 from dataclasses import replace
 from pathlib import Path
@@ -270,6 +271,30 @@ def test_no_configs_is_an_error(workspace: Path) -> None:
     app.run()
     assert not app.exception
     assert app.error[0].value.startswith("No configs found in")
+
+
+def test_the_filing_caption_keeps_its_dollar_signs(at: AppTest) -> None:
+    """Two bare dollar signs in one caption render the text between them as math."""
+    (caption,) = [c.value for c in at.caption if c.value.startswith("Filing data as of")]
+    target = charts.money(TARGET).replace("$", "\\$")
+    assert "base revenue \\$" in caption
+    assert caption.endswith(f" of {target}.")
+    assert re.search(r"(?<!\\)\$", caption) is None
+
+
+def test_a_config_that_does_not_load_shows_its_error(workspace: Path) -> None:
+    """A misspelled [base] key stops the page with the file's error, not a traceback."""
+    text = EXAMPLE.read_text(encoding="utf-8").replace(
+        "sales_to_capital = 1.6", "sales_to_captial = 1.6"
+    )
+    (workspace / "implied" / "aaa.toml").write_text(text, encoding="utf-8")  # sorts first
+    app = AppTest.from_file(str(workspace.parent / "navigation.py"), default_timeout=60)
+    app.run()
+    assert not app.exception
+    assert _config_box(app).value.stem == "aaa"
+    (error,) = app.error
+    assert "'sales_to_captial' is not an input (did you mean 'sales_to_capital'?)" in error.value
+    assert not app.metric
 
 
 def test_implied_row_matches_headline_after_moving_growth(at: AppTest) -> None:

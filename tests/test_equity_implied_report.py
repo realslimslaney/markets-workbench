@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -135,6 +136,63 @@ def test_infinite_loss_balance_or_liquidation_value_is_rejected(tmp_path, line):
     field = line.split()[0]
     with pytest.raises(ValueError, match=f"{field} must be finite"):
         report.load_config(_write(tmp_path, line + "\n"))
+
+
+def test_a_misspelled_base_key_stops_the_load_with_the_nearest_input(tmp_path):
+    # It used to be dropped, so sales_to_capital kept its value and the result moved quietly.
+    message = "[base] 'sales_to_captial' is not an input (did you mean 'sales_to_capital'?)"
+    with pytest.raises(ValueError, match=re.escape(message)):
+        report.load_config(_write(tmp_path, "sales_to_captial = 3.0\n"))
+
+
+_AXES = (
+    'rows = { field = "cost_of_capital", values = [0.09, 0.11] }\n'
+    'cols = { field = "target_margin", values = [0.2, 0.3] }\n'
+)
+
+
+@pytest.mark.parametrize(
+    ("grid", "message"),
+    [
+        (
+            'solve_for = "cash"\n' + _AXES,
+            "solve_for must be one of high_growth, target_margin, cost_of_capital, "
+            "sales_to_capital, failure_probability, not 'cash'",
+        ),
+        (
+            'solve_for = "high_growth"\n' + _AXES.replace("cost_of_capital", "cost_of_captial"),
+            "rows field 'cost_of_captial' is not an input (did you mean 'cost_of_capital'?)",
+        ),
+        (
+            'solve_for = "high_growth"\n' + _AXES.replace("[0.2, 0.3]", "[]"),
+            "cols values must be a list of at least one number",
+        ),
+        (
+            'solve_for = "high_growth"\n' + _AXES.splitlines(keepends=True)[0],
+            'cols must be { field = "...", values = [...] }',
+        ),
+        (
+            'solve_for = "high_growth"\n' + _AXES.replace("cost_of_capital", "committed_firm"),
+            "rows field 'committed_firm' is a schedule, not a number",
+        ),
+        (
+            'solve_for = "target_margin"\n' + _AXES,
+            "rows, cols and solve_for must be three different inputs",
+        ),
+    ],
+)
+def test_a_grid_the_report_cannot_solve_stops_the_load(tmp_path, grid, message):
+    # A bad solve_for was a KeyError and a misspelled field a TypeError, deep in the run.
+    with pytest.raises(ValueError, match=re.escape(f"[[grids]] entry 1: {message}")):
+        report.load_config(_write(tmp_path, "\n[[grids]]\n" + grid))
+
+
+def test_a_valid_grid_still_loads_and_solves(tmp_path):
+    grid = '\n[[grids]]\nsolve_for = "high_growth"\n' + _AXES
+    cfg = report.load_config(_write(tmp_path, "\n[market]\nprice = 12.0\n" + grid))
+    assert [spec["solve_for"] for spec in cfg.grids] == ["high_growth"]
+    result = report.run(cfg)
+    assert result.grids and all(frame.height == 4 for _, _, frame in result.grids)
 
 
 _NOTED = """
