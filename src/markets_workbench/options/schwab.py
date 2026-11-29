@@ -8,7 +8,7 @@ Setup, once (see ``docs/how-to/get-api-keys.md``):
 3. Run ``just schwab-login``: a browser sign-in writes the token to
    ``.data/schwab/token.json`` (gitignored).
 
-schwab-py is the optional ``schwab`` extra (``uv sync --extra schwab``; ``just
+schwab-py is the optional ``schwab`` extra (``just setup --extra schwab``; ``just
 schwab-login`` includes it). Schwab's refresh token lasts seven
 days, after which the login has to run again. :func:`client` never opens a browser: missing
 credentials, a missing or expired token, or a missing package raise
@@ -72,7 +72,7 @@ def _auth():
         from schwab import auth
     except ImportError as exc:
         raise SchwabAuthNeeded(
-            "schwab-py is not installed: run `uv sync --extra schwab`, then restart the workbench."
+            "schwab-py is not installed: run `just setup --extra schwab`, then restart the workbench."
         ) from exc
     return auth
 
