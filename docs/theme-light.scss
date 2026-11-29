@@ -1,0 +1,25 @@
+/*-- scss:defaults --*/
+// The light theme, behind the toggle: white, with deep cyan links and purple code.
+$body-color: #18181f;
+$headings-color: #0d0d13;
+$primary: #0e7490;
+$link-color: #0e7490;
+$navbar-bg: #0d0d13;
+$navbar-fg: #ffffff;
+$navbar-hl: #22d3ee;
+$code-color: #6d28d9;
+
+/*-- scss:rules --*/
+h2 {
+  border-bottom: none;
+}
+
+h2::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #0891b2, #7c3aed, #2563eb);
+}

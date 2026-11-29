@@ -1,0 +1,100 @@
+/*-- scss:defaults --*/
+// The default theme: black and white, with cyan, purple and blue highlights.
+$ink-950: #08080c;
+$ink-900: #0d0d13;
+$ink-850: #13131b;
+$ink-800: #1a1a24;
+$line: #2a2a38;
+$text: #f2f2f5;
+$text-muted: #a3a3b8;
+$cyan: #22d3ee;
+$cyan-soft: #67e8f9;
+$purple: #a78bfa;
+$blue: #60a5fa;
+
+$body-bg: $ink-900;
+$body-color: $text;
+$body-emphasis-color: #ffffff;
+$headings-color: #ffffff;
+$primary: $cyan;
+$secondary: $purple;
+$info: $blue;
+$link-color: $cyan;
+$link-hover-color: $cyan-soft;
+$border-color: $line;
+$table-border-color: $line;
+$hr-border-color: $line;
+$navbar-bg: $ink-950;
+$navbar-fg: $text;
+$navbar-hl: $cyan;
+$sidebar-bg: $ink-900;
+$sidebar-fg: $text-muted;
+$sidebar-hl: $purple;
+$footer-bg: $ink-950;
+$footer-fg: $text-muted;
+$toc-color: $text-muted;
+$code-color: $purple;
+$code-bg: $ink-800;
+$code-block-bg: $ink-850;
+$code-block-border-color: $line;
+$input-bg: $ink-850;
+$dropdown-bg: $ink-850;
+
+/*-- scss:rules --*/
+.navbar {
+  border-bottom: 1px solid $line;
+}
+
+h2 {
+  border-bottom: none;
+}
+
+h2::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, $cyan, $purple, $blue);
+}
+
+table thead th {
+  color: $blue;
+}
+
+// The gallery's Plotly charts are drawn on white with dark text. In the dark theme their
+// backgrounds go transparent and their axis, title and legend text turns light.
+.js-plotly-plot {
+  .main-svg {
+    background: transparent !important;
+  }
+
+  .bg {
+    fill: transparent !important;
+  }
+
+  .xtick text, .ytick text, .g-xtitle text, .g-ytitle text, .g-x2title text, .g-y2title text,
+  .cbaxis text, .cbtitle text, .gtitle, .legendtext, .legendtitletext {
+    fill: $text !important;
+  }
+
+  // Labels in the chart ink (#0b0b0b) or its secondary gray (#52514e) turn light too, while
+  // series-colored labels keep their colors.
+  text[style*="fill: rgb(11, 11, 11)"] {
+    fill: $text !important;
+  }
+
+  text[style*="fill: rgb(82, 81, 78)"] {
+    fill: $text-muted !important;
+  }
+
+  // Heatmap cell labels sit on light fills, so they keep the dark ink.
+  .heatmaplayer text[style*="fill: rgb(11, 11, 11)"] {
+    fill: rgb(11, 11, 11) !important;
+  }
+
+  .gridlayer path, .zerolinelayer path {
+    stroke: rgba(255, 255, 255, 0.12) !important;
+  }
+}

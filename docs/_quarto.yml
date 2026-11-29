@@ -48,8 +48,11 @@ filters:
   - _filters/pagetitle.lua
 format:
   html:
+    # Dark is listed first, so it is the default; the toggle in the navbar switches to light
+    # and remembers the choice.
     theme:
-      light: cosmo
-      dark: darkly
+      dark: [darkly, theme.scss, theme-dark.scss]
+      light: [cosmo, theme.scss, theme-light.scss]
+    respect-user-color-scheme: false
     toc: true
     code-copy: true
