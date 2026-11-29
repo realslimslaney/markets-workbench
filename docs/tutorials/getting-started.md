@@ -29,8 +29,14 @@ brew install git uv just
 ```
 
 ```bash
-# Linux: install Git with your package manager if it is missing, then
+# Linux: install Git with your package manager if it is missing, then uv
 curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+On Linux, open a new terminal so it finds `uv`, or run the command the uv installer prints,
+then install just:
+
+```bash
 uv tool install rust-just
 ```
 

@@ -14,7 +14,9 @@ h2 {
   border-bottom: none;
 }
 
-h2::after {
+// A cyan-purple-blue bar under each section heading of the page, not under the sidebar's
+// "On this page" title.
+#quarto-document-content h2::after {
   content: "";
   display: block;
   width: 3.5rem;

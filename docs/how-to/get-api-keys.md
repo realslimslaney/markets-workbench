@@ -102,9 +102,11 @@ again later, or switch prices to Databento with `MW_PRICE_SOURCE=databento`.
 ## Databento (optional)
 
 Cost: new accounts get \$125 of free credit for historical data, which is what the workbench
-buys, and pay per use after that. The credit lasts six months. At the workbench's default
-cap of \$0.25 a day, it can spend at most about \$46 in that time, so the credit covers all of
-it. After six months the cap still limits spending to \$0.25 a day. Databento's
+buys. The credit lasts six months and is shared by your Databento team. At the default cap of
+\$0.25 a day, one copy of the workbench spends at most about \$46 in that time, so the credit
+covers it unless other use on the account drains it first. Once the credit is used up or has
+expired, Databento bills your card per use, and the cap still limits the workbench to \$0.25
+a day. Databento's
 [pricing FAQ](https://databento.com/docs/faqs/usage-pricing-and-data-credits) has the current
 terms.
 
